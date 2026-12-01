@@ -1,196 +1,158 @@
-# Chefsito
+# Chefsito (`v1.0.0`)
 
-Aplicación Android nativa (`com.example.chefsito`) para planear recetas mexicanas
-con base en la despensa del usuario, el costo real que pagó por cada ingrediente y
-un presupuesto objetivo. La app es **local-first** (Room + SharedPreferences) y
-consume una **API externa** para mostrar recetas de la comunidad.
+Aplicación Android nativa (`com.upchiapas.chefsito`) con arquitectura híbrida **Offline-First + Cloud AWS** para planear recetas mexicanas con base en la despensa personal de cada usuario, el costo real que pagó por cada ingrediente y un presupuesto objetivo (diario o semanal).
 
-## Arquitectura
+Integra una capa de dominio con **Clean Architecture (Use Cases)**, persistencia local con **Room v5**, autenticación multiusuario **JWT + Bcrypt**, un servidor backend desplegado en **Amazon EC2 + Amazon RDS (PostgreSQL 16)** con Docker y un **motor de ingesta dinámica de recetas** conectado a APIs gastronómicas en vivo.
+
+---
+
+## Arquitectura del Sistema
 
 ```
-UI (Jetpack Compose + Material 3)
+UI (Jetpack Compose + Material 3 — Tema Cómic Mexicano)
         │  observa StateFlow
         ▼
-ViewModels (RecipeViewModel, ChefViewModel, AuthViewModel, CommunityViewModel)
+ViewModels (ChefViewModel, RecipeViewModel, AuthViewModel, CommunityViewModel)
+        │  invoca
+        ▼
+Capa de Dominio — Use Cases (domain/usecase/)
+  ├── GenerateRecipePlanUseCase (Plan Día / Semana + Motor RecipeCosting)
+  ├── PantryUseCases (GetAll, GetPantry, Save, Delete, ToggleStatus)
+  ├── ProfileUseCases (UpdateImage, DeleteImage, UpdateData, Budget)
+  └── GetCommunityRecipesUseCase
         │
         ▼
-Repositorios (RecipeRepository, IngredientRepository, AuthRepository)
+Repositorios (AuthRepository, RecipeRepository, IngredientRepository, CommunityRepository)
         │
-        ├── Room (ChefsitoDatabase v4)
-        ├── SharedPreferences (presupuesto y perfil por usuario)
-        ├── SessionManager (sesión activa y foto de perfil)
-        └── API externa (DummyJSON vía HttpURLConnection)
+        ├── Local (Offline-First): Room v5 (ChefsitoDatabase) + SharedPreferences por usuario
+        ├── Backend Cloud AWS: FastAPI + SQLAlchemy Pool + PostgreSQL 16 (EC2 + RDS + Docker)
+        └── APIs Externas: TheMealDB (Mexican Cuisine) + DummyJSON Recipes
 ```
 
-- **Paquete base:** `com.example.chefsito`
-- **Navegación:** Navigation Compose (`splash`, `auth`, `home`, `plan`, `favorites`,
-  `profile`, `pantry`, `recipe/{recipeId}`, `community_recipe`).
-- **Tema:** cómic mexicano, paleta definida en `ui/theme/Color.kt`.
-- **Autenticación:** local con Room; contraseñas hasheadas con SHA-256
-  (`PasswordHasher`). Es suficiente para la demo académica, no para producción.
+---
 
-### Persistencia
+## Funcionalidades Principales
 
-`ChefsitoDatabase` (versión **4**) contiene:
+### 1. Autenticación Multiusuario Concurrente y Seguridad
+- Registro e inicio de sesión híbridos: autentica contra el backend desplegado en **AWS EC2 + RDS PostgreSQL** usando **Bcrypt (12 rondas + salt)** y **JWT (`Bearer`)**, con respaldo local offline en Room.
+- **Aislamiento completo por usuario:** tanto en PostgreSQL (`user_pantry`, `user_favorites`) como en Room v5 (`IngredientEntity.userId`, `UserFavoriteEntity`), cada usuario mantiene su propia despensa, presupuesto, perfil y favoritos sin colisiones en uso simultáneo.
+- **Seguridad en AWS y API:** Rate Limiting por IP contra fuerza bruta, Security Groups con puerto `5432` restringido exclusivamente al backend, firewall `UFW`, contenedor Docker con usuario no privilegiado (`USER chefsito`) y gestión estricta de credenciales por variables de entorno (`.env`).
 
-- `IngredientEntity` → despensa del usuario con `userCost` (lo que realmente pagó).
-- `RecipeEntity` → catálogo local, favoritos, tipo de comida, día y pasos.
-- `UserEntity` → usuarios registrados con contraseña hasheada.
+### 2. Motor de Costos y Planificación Día / Semana
+- Cada ingrediente del catálogo se almacena como `"Cantidad + Nombre|CostoEstimado"`.
+- `RecipeCosting.breakdown()` separa los ingredientes que el usuario **ya tiene en su despensa** (usando su `userCost` real) de los **faltantes** (usando el costo estimado en MXN).
+- `GenerateRecipePlanUseCase` calcula hasta **3 alternativas por comida** (Desayuno, Comida y Cena) en vista **Día** y una planeación compacta de 7 días en vista **Semana**.
 
-`SessionManager` guarda `userId`, `userName`, `userEmail`, `isLoggedIn`, token
-local y `profileImagePath`. El presupuesto, teléfono y datos de perfil viven en
-`chefsito_prefs_<userId>`.
+### 3. Catálogo Dinámico de Recetas (Siempre Actualizado)
+- **36 recetas mexicanas base en la nube** (24 locales precargadas en `RecipeSeed` + 12 recetas mexicanas adicionales en el catálogo cloud de AWS).
+- **Ingesta automática desde APIs externas (`POST /api/v1/recipes/sync-external`):** consulta en vivo **TheMealDB (Cocina Mexicana)** y **DummyJSON**, traduce ingredientes, calcula sus costos estimados en MXN y los sincroniza a la app desde el botón **Actualizar de AWS** en *Configurar Plan*.
+- **Publicación directa de recetas (`+ Nueva receta`):** permite agregar nuevas recetas desde la app hacia AWS RDS y Room para que todos los usuarios accedan al instante, además de carga masiva JSON (`POST /api/v1/recipes/bulk`).
+
+### 4. Experiencia de Cocina, Voz, PDF y Perfil
+- **Modo Paso a Paso + Audio Nativo (`TextToSpeech` `es-MX`):** botones *Escuchar receta* / *Escuchar paso* y *Detener audio* con liberación automática de recursos.
+- **Exportación a PDF nativo (`PdfExporter`):** genera una ficha estilizada con `android.graphics.pdf.PdfDocument` (costos, ingredientes, pasos) y la abre o comparte vía `FileProvider`.
+- **Recetas Inspiradoras de la Red:** sección interactiva en *Inicio* con vista de detalle (`CommunityRecipeDetailScreen`) y respaldo local offline.
+- **Perfil y Galería:** selección y **eliminación** de foto de perfil con confirmación, visibilidad de contraseñas y configuración en vivo del endpoint del servidor AWS.
 
 ---
 
-## Funcionalidades principales
+## Estructura y Organización del Repositorio
 
-### 1. Galería / imagen de perfil
-
-- En **Mi Perfil** se elige una imagen con `ActivityResultContracts.GetContent`.
-- `ImageUtils` copia la imagen al almacenamiento interno con un nombre nuevo.
-- La ruta se guarda en las preferencias del usuario **y** en `SessionManager`.
-- La foto se muestra en el perfil y en el avatar del header de **Inicio**.
-
-### 2. Audio con `TextToSpeech` nativo
-
-- Motor `android.speech.tts.TextToSpeech` configurado en `es-MX`.
-- En el resumen de la receta: botón **Escuchar receta**.
-- En el modo paso a paso: botón **Escuchar paso** que lee el paso actual.
-- Mientras habla, el botón cambia a **Detener audio**.
-- El recurso se libera con `DisposableEffect { onDispose { stop(); shutdown() } }`.
-
-### 3. Exportación de receta a PDF
-
-- Botón **Descargar Receta en PDF** en el detalle.
-- Se usa `android.graphics.pdf.PdfDocument` (100% nativo, sin librerías externas).
-- El PDF incluye título, tipo de comida, tiempo, dificultad, costo calculado
-  según la despensa, ingredientes con cantidades y pasos completos.
-- Se guarda en `getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS)`.
-- Se muestra un `Toast` con la ruta y se abre con `ACTION_VIEW`; si no hay visor,
-  se ofrece compartir con `ACTION_SEND` mediante `FileProvider`.
-
-### 4. Recetas Inspiradoras de la Red (API externa)
-
-- Endpoint público sin API Key: `https://dummyjson.com/recipes?limit=8`.
-- Cliente nativo con `HttpURLConnection` y `org.json` (sin Retrofit).
-- Sección **“Recetas Inspiradoras de la Red”** en Inicio, conectada al
-  `StateFlow` de `CommunityViewModel`.
-- Cada tarjeta es clicable y abre `CommunityRecipeDetailScreen`, que muestra
-  imagen, título, categoría, dificultad, tiempo, ingredientes e instrucciones
-  devueltas por la red.
-- Estados manejados con `StateFlow`:
-  - **Loading:** indicador de carga.
-  - **Success:** tarjetas con miniatura, nombre, cocina, dificultad y tiempo.
-  - **Error:** mensaje, botón **Reintentar** y fallback local con recetas del seed.
-
-### 5. Motor de costos y recomendación múltiple
-
-- Cada ingrediente del seed se guarda como `"Cantidad + Nombre|CostoEstimado"`.
-- `RecipeCosting.breakdown()` separa lo que el usuario **ya tiene** (costo real
-  `userCost`) de lo que le **falta** (costo estimado).
-- `totalCost = ownedCost + missingCost`; `fitsBudget = totalCost <= budget`.
-- `recommendRecipeOptions()` devuelve hasta **3 alternativas por comida**
-  (Desayuno, Comida y Cena), priorizando: más ingredientes en despensa → cabe en
-  presupuesto → menor costo faltante.
-- Las alternativas se muestran en listas horizontales desplazables agrupadas por
-  tipo de comida, para que el usuario elija la que más se le antoje.
-
-### 6. Planificación Día / Semana
-
-- Se eliminó el selector largo de Lunes a Domingo.
-- El selector **Día** evalúa las recetas de hoy y muestra las alternativas por
-  Desayuno, Comida y Cena.
-- El selector **Semana** reparte el presupuesto entre 7 días y presenta una
-  planeación compacta con la mejor opción de cada comida por día.
-- Tocar cualquier comida de la vista semanal abre el detalle completo de la receta.
+```
+Chefsito/
+├── app/                                      # Aplicación Android (Kotlin + Jetpack Compose)
+│   ├── build.gradle.kts                      # Dependencias y configuración Android (compileSdk 37, minSdk 24)
+│   └── src/main/
+│       ├── AndroidManifest.xml
+│       ├── assets/                           # Animaciones HTML/WebView de marca
+│       └── java/com/example/chefsito/
+│           ├── ChefsitoApplication.kt        # Contenedor de dependencias (Data + Domain)
+│           ├── MainActivity.kt               # NavHost, Scaffold y ViewModelFactories
+│           ├── data/
+│           │   ├── domain/RecipeCosting.kt   # Motor determinista de costos
+│           │   ├── local/                    # ChefsitoDatabase v5, DAOs, Entidades y RecipeSeed
+│           │   ├── remote/                   # ChefsitoCloudApiService, CommunityApiService, DTOs y Mappers
+│           │   └── repository/               # Auth, Recipe, Ingredient y Community Repositories
+│           ├── domain/
+│           │   ├── model/                    # Modelos de dominio (CommunityModels, RecipePlanModels)
+│           │   └── usecase/                  # GenerateRecipePlan, Pantry, Profile y Community Use Cases
+│           ├── ui/                           # Pantallas Compose, Componentes, Tema, Navegación y ViewModels
+│           └── utils/                        # SessionManager, PdfExporter, ImageUtils, PasswordHasher
+├── backend/                                  # Servidor Cloud API (Python 3.12 + FastAPI + PostgreSQL)
+│   ├── Dockerfile                            # Contenedor multi-worker con usuario no-root y HEALTHCHECK
+│   ├── requirements.txt                      # Dependencias fijadas de Python
+│   ├── .env.example                          # Plantilla segura de variables de entorno (sin secretos)
+│   └── app/
+│       ├── main.py                           # Endpoints REST (Auth, Recipes, Pantry, Favorites, Sync)
+│       ├── database.py                       # Motor SQLAlchemy + Connection Pool multiusuario
+│       ├── models.py                         # Esquema relacional PostgreSQL (users, recipes, user_pantry, user_favorites)
+│       ├── schemas.py                        # Validación Pydantic v2
+│       ├── security.py                       # Bcrypt, JWT Bearer, Rate Limiting por IP
+│       └── recipe_ingestor.py                # Seed cloud + Ingestador en vivo (TheMealDB + DummyJSON)
+├── gradle/libs.versions.toml                 # Catálogo centralizado de versiones Android/Compose/Room
+├── docker-compose.yml                        # Orquestación Docker (API FastAPI + PostgreSQL 16)
+├── deploy_aws_ec2.sh                         # Script de aprovisionamiento y firewall UFW para AWS EC2
+├── AWS_DEPLOYMENT_GUIDE.md                   # Guía completa de despliegue y seguridad en AWS Lab
+├── .gitignore                                # Exclusión de binarios, logs, keystores y archivos .env
+└── README.md
+```
 
 ---
 
-## Catálogo 
-
-`RecipeSeed` incluye **24 recetas completas**:
-
-- 8 desayunos, 8 comidas y 8 cenas.
-- Cada receta tiene descripción, día sugerido, dificultad, tiempo y entre 5 y 7
-  pasos con tiempos de cocción.
-- Ingredientes con cantidades claras, por ejemplo:
-  - `3 piezas de tortilla de maíz`
-  - `120 g de quesillo Oaxaca deshebrado`
-  - `1 taza de frijoles refritos`
-  - `2 rebanadas de jamón`
-  - `150 g de pechuga de pollo deshebrada`
-
----
-
-## Instalación y ejecución
+## Instalación y Ejecución
 
 ### Requisitos
+- **Android:** Android Studio compatible con AGP `9.3.3`, JDK 17+, Android SDK (`minSdk = 24`, `targetSdk = 35`).
+- **Backend / AWS:** Docker y Docker Compose (o Python 3.12 + PostgreSQL 16).
 
-- Android Studio (versión compatible con AGP 9.3.0).
-- JDK 17.
-- Android SDK 35 (`compileSdk = 35`).
-- Dispositivo o emulador con Android 7.0 (API 24) o superior.
-- Conexión a internet para la sección de la comunidad (la app funciona sin
-  internet usando el fallback local).
-
-### Pasos
-
-1. Abrir la carpeta del proyecto en Android Studio.
-2. Esperar la sincronización de Gradle.
-3. Ejecutar la configuración `app` en un emulador o dispositivo.
-4. Registrar un usuario o iniciar sesión.
-5. (Opcional) Capturar ingredientes y costos en **Mi Despensa**.
-6. Generar el plan en **Configurar Plan** y abrir una receta.
-
-### Compilar el APK
-
+### 1. Compilar y Ejecutar la App Android
 ```bash
-# Windows
+# Clonar el repositorio en la rama de integración
+git clone -b feat/develop https://github.com/ErnestoMG01/Chefsito.git
+cd Chefsito
+
+# Compilar el APK Debug (Windows)
 .\gradlew.bat assembleDebug
 
-# macOS / Linux
+# Compilar el APK Debug (macOS / Linux)
 ./gradlew assembleDebug
 ```
+El APK generado se ubica en `app/build/outputs/apk/debug/app-debug.apk`.
 
-APK resultante:
+### 2. Ejecutar el Backend con Docker (Local o AWS EC2)
+1. Crea tu archivo `.env` a partir de la plantilla (nunca lo subas a Git):
+   ```bash
+   cp backend/.env.example .env
+   # Edita .env con tus credenciales seguras de PostgreSQL / Amazon RDS y JWT_SECRET_KEY
+   ```
+2. Levanta los servicios:
+   ```bash
+   docker compose up -d --build
+   ```
+3. Verifica el despliegue:
+   - Healthcheck: `http://<HOST>:8000/health`
+   - Documentación interactiva Swagger UI: `http://<HOST>:8000/docs`
 
-```
-app/build/outputs/apk/debug/app-debug.apk
-```
-
----
-
-## Estructura relevante
-
-```
-app/src/main/java/com/example/chefsito/
-├── MainActivity.kt                  # Navegación y Scaffold
-├── ChefsitoApplication.kt           # Room, repositorios y seed
-├── data/
-│   ├── local/                       # Entidades, DAOs, base Room y RecipeSeed
-│   ├── remote/                      # Cliente de la API externa
-│   ├── repository/                  # Auth, ingredientes y recetas
-│   └── domain/RecipeCosting.kt      # Motor de costos y matching
-├── ui/
-│   ├── navigation/                  # Rutas
-│   ├── screens/                     # Splash, Auth, Home, Plan, Favoritos, Perfil, Despensa, Receta y Comunidad
-│   ├── components/                  # BottomBar, botones, banners, loaders
-│   ├── theme/                       # Colores y tipografía
-│   ├── recipe/RecipeViewModel.kt    # Estado del plan y favoritos
-│   └── viewmodel/                   # ChefViewModel, AuthViewModel, CommunityViewModel
-└── utils/
-    ├── ImageUtils.kt                # Copia de la foto de perfil
-    ├── PdfExporter.kt               # Generación de PDF nativo
-    ├── PasswordHasher.kt            # SHA-256
-    └── SessionManager.kt            # Sesión y ruta de la foto
-```
+Para el despliegue completo en **AWS Academy Learner Lab (EC2 + Amazon RDS + Elastic IP + Security Groups)** consulta [AWS_DEPLOYMENT_GUIDE.md](AWS_DEPLOYMENT_GUIDE.md).
 
 ---
 
-## Notas para la demo y despliegue en AWS (Rama `feat/243873`)
+## Gestión de Ramas, Versionado y Equipo
 
-- **Arquitectura Híbrida (Offline-First + Cloud AWS):** La app mantiene Room v5 como caché local inmediata y se sincroniza con el backend desplegado en **Amazon EC2 + Amazon RDS (PostgreSQL 16)** ubicado en `backend/`.
-- **Soporte Multiusuario Simultáneo:** Tanto en Room v5 como en PostgreSQL (AWS RDS), la despensa (`userId`), los favoritos (`user_favorites`) y el presupuesto están **aislados por usuario**, permitiendo múltiples sesiones y dispositivos concurrentes autenticados con **JWT + Bcrypt**.
-- **Catálogo Dinámico de Recetas:** Además de las 24 recetas precargadas, el servidor AWS incluye +12 recetas mexicanas en la nube (36 iniciales), un ingestador en vivo conectado a **TheMealDB (Cocina Mexicana) + DummyJSON** que calcula costos estimados en MXN automáticamente (`POST /api/v1/recipes/sync-external`), y creación directa desde la app (**Configurar Plan → Actualizar de AWS / + Nueva receta**).
-- Consulta [AWS_DEPLOYMENT_GUIDE.md](AWS_DEPLOYMENT_GUIDE.md) para los pasos detallados de despliegue y seguridad en el Laboratorio de AWS.
+### Estrategia de Ramas y Control de Versiones
+- `main`: rama base inicial del repositorio.
+- `feat/develop`: rama principal de integración donde converge la versión final del proyecto.
+- `feat/243873`: rama de desarrollo para backend cloud AWS, base de datos multiusuario, sincronización remota y catálogo dinámico.
+- `feat/253414`: rama de desarrollo para Clean Architecture (capa de dominio / Use Cases), refactorización de ViewModels, mejoras de UI en Perfil y exportador PDF.
+- **Nomenclatura de commits:** Convención descriptiva (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `merge:`).
+- **Control de versiones (SemVer):** Entrega final identificada mediante el tag anotado **`v1.0.0`**.
+
+### Integrantes y Participación
+- **Ernesto (`Ernesto` — rama `feat/243873`):** Autenticación, motor de costos, catálogo mexicano, API externa, backend cloud AWS (FastAPI + PostgreSQL + Docker + RDS/EC2), aislamiento multiusuario e ingesta dinámica de recetas.
+- **Jesús Nafate (`nafatejesus` — rama `feat/253414`):** Arquitectura de navegación y UI base, sesión y WebView, capa de dominio (Use Cases + DTOs/Mappers), refactorización de ViewModels, eliminación de foto de perfil y rediseño de exportación PDF.
+
+---
+
+## Protección de Credenciales y Archivos Sensibles
+- Los archivos `.env`, `local.properties`, `keystore.properties`, almacenes de claves (`*.jks`, `*.keystore`, `keyChefsito`), llaves SSH (`*.pem`, `*.ppk`), binarios compilados (`*.apk`, `*.aab`) y logs (`*.log`) están excluidos mediante [.gitignore](.gitignore).
+- Ninguna contraseña de base de datos, secreto JWT o llave de firma está almacenada en el código fuente. Todas las configuraciones sensibles se inyectan mediante variables de entorno usando [backend/.env.example](backend/.env.example) como plantilla.

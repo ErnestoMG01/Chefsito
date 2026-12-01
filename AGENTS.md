@@ -259,3 +259,14 @@ Aplicación Android `com.example.chefsito` 100% local (sin IA) con:
 - [x] Script `deploy_aws_ec2.sh` con configuración de firewall `UFW` y despliegue automatizado con Docker Compose.
 - [x] Guía completa `AWS_DEPLOYMENT_GUIDE.md` para AWS Academy Learner Lab (VPC, Security Groups `sg-chefsito-backend` y `sg-chefsito-rds`, RDS PostgreSQL privado, EC2 con `LabRole`).
   - Archivos: `backend/Dockerfile`, `docker-compose.yml`, `deploy_aws_ec2.sh`, `AWS_DEPLOYMENT_GUIDE.md`.
+
+## 10. Iteración 4 (Entrega Final `v1.0.0`): Integración `feat/253414` + `feat/243873` → `feat/develop`
+
+- [x] Fusión completa de los cambios de `origin/feat/253414` y `origin/feat/develop` (Clean Architecture con `domain/usecase/`, `domain/model/`, `CommunityApiService`/`CommunityRepository`, `ProfileScreen` con borrado de foto y visibilidad de contraseña, y `PdfExporter` mejorado) en `feat/243873`.
+- [x] Adaptación de `ProfileUseCases`, `IngredientRepositoryImpl`, `ChefViewModel`, `RecipeViewModel` y `ChefsitoApplication` para preservar al 100% los Use Cases junto con el aislamiento multiusuario y la sincronización AWS Cloud.
+- [x] Corrección de interpolaciones de cadena en `GenerateRecipePlanUseCase.kt`.
+- [x] Auditoría de seguridad y limpieza de repositorio:
+  - Eliminación del control de versiones de archivos sensibles y temporales (`app/keyChefsito`, `app/release/app-release.aab`, `build.log`, `err.txt`, `out.txt`, `CommunityRecipeService.kt`).
+  - Eliminación de contraseñas y llaves embebidas en `backend/app/database.py`, `backend/app/security.py`, `backend/.env.example`, `docker-compose.yml`, `AWS_DEPLOYMENT_GUIDE.md` y `ChefsitoCloudApiService.kt` (ahora autentica creación de recetas con JWT de sesión o `X-Admin-Key`).
+  - Fortalecimiento de `.gitignore` y actualización integral de `README.md`.
+- [x] Integración final en `feat/develop` y creación del tag anotado **`v1.0.0`**.

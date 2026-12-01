@@ -45,7 +45,7 @@ Esta guía detalla paso a paso cómo desplegar el backend multiusuario y la base
    - **Templates:** `Free tier` o `Sandbox / Dev/Test` (según permita el laboratorio).
    - **DB instance identifier:** `chefsito-rds-db`
    - **Master username:** `chefsito_admin`
-   - **Master password:** `ChefsitoSecure2026!`
+   - **Master password:** `<TU_PASSWORD_SEGURO>` (defínelo al crear la instancia y guárdalo únicamente en `.env`, nunca en Git)
    - **Instance configuration:** `Burstable classes` → `db.t3.micro`.
    - **Public access:** **No** (solo accesible desde la VPC donde vive tu EC2).
    - **VPC security group:** Elige `sg-chefsito-rds`.
@@ -70,7 +70,7 @@ cd Chefsito
 # Si usas Amazon RDS externo, configura el endpoint antes de levantar:
 cp backend/.env.example .env
 nano .env
-# Cambia DATABASE_URL=postgresql://chefsito_admin:ChefsitoSecure2026!@<TU-ENDPOINT-RDS>:5432/chefsito_db
+# Cambia DATABASE_URL=postgresql://chefsito_admin:<TU_PASSWORD_SEGURO>@<TU-ENDPOINT-RDS>:5432/chefsito_db
 
 chmod +x deploy_aws_ec2.sh
 ./deploy_aws_ec2.sh
@@ -92,7 +92,7 @@ El proyecto ahora cuenta con **4 mecanismos** para que el catálogo de recetas c
 3. **Creación Directa desde la App Android (Botón "+ Nueva receta"):**
    - En la pantalla **Configurar Plan**, el botón **"Nueva receta"** abre un formulario que envía la receta directamente al servidor AWS (`POST /api/v1/recipes`) y la deja disponible inmediatamente para todos los usuarios conectados.
 4. **Carga Masiva por JSON desde el Panel Swagger (`http://<IP-EC2>:8000/docs`):**
-   - Entrando en el navegador a `http://<IP-PUBLICA-EC2>:8000/docs`, puedes usar el endpoint `POST /api/v1/recipes/bulk` con la cabecera `X-Admin-Key: chefsito-admin-243873` para subir decenas de recetas nuevas en un solo JSON.
+   - Entrando en el navegador a `http://<IP-PUBLICA-EC2>:8000/docs`, puedes usar el endpoint `POST /api/v1/recipes/bulk` con la cabecera `X-Admin-Key: <TU_ADMIN_API_KEY>` (valor configurado en tu `.env`) para subir decenas de recetas nuevas en un solo JSON.
 
 ---
 
