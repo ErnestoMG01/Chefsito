@@ -8,33 +8,47 @@ import androidx.lifecycle.viewModelScope
 import com.example.chefsito.data.local.ChefsitoDatabase
 import com.example.chefsito.data.local.entity.IngredientEntity
 import com.example.chefsito.data.remote.ChefsitoCloudApiService
-import com.example.chefsito.utils.ImageUtils
+import com.example.chefsito.domain.usecase.DeleteIngredientUseCase
+import com.example.chefsito.domain.usecase.DeleteProfileImageUseCase
+import com.example.chefsito.domain.usecase.GetAllIngredientsUseCase
+import com.example.chefsito.domain.usecase.GetBudgetUseCase
+import com.example.chefsito.domain.usecase.GetPantryIngredientsUseCase
+import com.example.chefsito.domain.usecase.SaveIngredientUseCase
+import com.example.chefsito.domain.usecase.TogglePantryStatusUseCase
+import com.example.chefsito.domain.usecase.UpdateBudgetUseCase
+import com.example.chefsito.domain.usecase.UpdateProfileDataUseCase
+import com.example.chefsito.domain.usecase.UpdateProfileImageUseCase
 import com.example.chefsito.utils.SessionManager
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class ChefViewModel(application: Application) : AndroidViewModel(application) {
+class ChefViewModel(
+    application: Application,
+    private val getAllIngredientsUseCase: GetAllIngredientsUseCase,
+    private val getPantryIngredientsUseCase: GetPantryIngredientsUseCase,
+    private val saveIngredientUseCase: SaveIngredientUseCase,
+    private val deleteIngredientUseCase: DeleteIngredientUseCase,
+    private val togglePantryStatusUseCase: TogglePantryStatusUseCase,
+    private val getBudgetUseCase: GetBudgetUseCase,
+    private val updateBudgetUseCase: UpdateBudgetUseCase,
+    private val updateProfileImageUseCase: UpdateProfileImageUseCase,
+    private val deleteProfileImageUseCase: DeleteProfileImageUseCase,
+    private val updateProfileDataUseCase: UpdateProfileDataUseCase
+) : AndroidViewModel(application) {
 
     private val appContext = application.applicationContext
     private val ingredientDao = ChefsitoDatabase.getDatabase(application).ingredientDao()
 
     /**
-     * Despensa reactiva aislada por el usuario que tiene sesión activa (`activeUserIdFlow`).
-     * Si otro usuario inicia sesión en el dispositivo o sincroniza desde AWS, ve únicamente su despensa.
+     * Despensa reactiva aislada por el usuario con sesión activa (vía Use Case + Repository).
      */
     val pantryIngredients: StateFlow<List<IngredientEntity>> =
-        SessionManager.activeUserIdFlow
-            .flatMapLatest { userId ->
-                ingredientDao.getPantryIngredientsByUser(userId)
-            }
+        getPantryIngredientsUseCase()
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
@@ -68,22 +82,21 @@ class ChefViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun userPrefs(userId: Long = SessionManager.activeUserIdFlow.value) =
-        appContext.getSharedPreferences("chefsito_prefs_$userId", Context.MODE_PRIVATE)
-
     private fun reloadUserPreferences(userId: Long) {
-        val prefs = userPrefs(userId)
-        _userBudget.value = prefs.getFloat("user_budget", 150f).toDouble()
-        _profileImagePath.value = prefs.getString("profile_image_path", null)
-            ?: SessionManager.getProfileImagePath(appContext)
-        _profileName.value = prefs.getString("profile_name", "")
-            ?.ifBlank { SessionManager.getUserName(appContext).orEmpty() }
-            .orEmpty()
-        _profileEmail.value = prefs.getString("profile_email", "")
-            ?.ifBlank { SessionManager.getUserEmail(appContext).orEmpty() }
-            .orEmpty()
-        _profilePhone.value = prefs.getString("profile_phone", "").orEmpty()
-        _awsApiBaseUrl.value = SessionManager.getApiBaseUrl(appContext)
+        viewModelScope.launch {
+            _userBudget.value = getBudgetUseCase()
+            val prefs = appContext.getSharedPreferences("chefsito_prefs_$userId", Context.MODE_PRIVATE)
+            _profileImagePath.value = prefs.getString("profile_image_path", null)
+                ?: SessionManager.getProfileImagePath(appContext)
+            _profileName.value = prefs.getString("profile_name", "")
+                ?.ifBlank { SessionManager.getUserName(appContext).orEmpty() }
+                .orEmpty()
+            _profileEmail.value = prefs.getString("profile_email", "")
+                ?.ifBlank { SessionManager.getUserEmail(appContext).orEmpty() }
+                .orEmpty()
+            _profilePhone.value = prefs.getString("profile_phone", "").orEmpty()
+            _awsApiBaseUrl.value = SessionManager.getApiBaseUrl(appContext)
+        }
     }
 
     fun syncPantryFromCloudIfAuthenticated(userId: Long = SessionManager.activeUserIdFlow.value) {
@@ -114,7 +127,9 @@ class ChefViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updateBudget(newBudget: Double) {
         _userBudget.value = newBudget
-        userPrefs().edit().putFloat("user_budget", newBudget.toFloat()).apply()
+        viewModelScope.launch {
+            updateBudgetUseCase(newBudget)
+        }
     }
 
     fun updateAwsApiBaseUrl(newUrl: String) {
@@ -124,11 +139,18 @@ class ChefViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun updateProfileImage(context: Context, uri: Uri) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val path = ImageUtils.saveImageToInternalStorage(context, uri) ?: return@launch
-            _profileImagePath.value = path
-            userPrefs().edit().putString("profile_image_path", path).apply()
-            SessionManager.saveProfileImagePath(context, path)
+        viewModelScope.launch {
+            val path = updateProfileImageUseCase(uri)
+            path?.let { _profileImagePath.value = it }
+        }
+    }
+
+    fun deleteProfileImage(context: Context) {
+        viewModelScope.launch {
+            val success = deleteProfileImageUseCase()
+            if (success) {
+                _profileImagePath.value = null
+            }
         }
     }
 
@@ -136,44 +158,69 @@ class ChefViewModel(application: Application) : AndroidViewModel(application) {
         _profileName.value = name.trim()
         _profileEmail.value = email.trim()
         _profilePhone.value = phone.trim()
-        userPrefs().edit()
-            .putString("profile_name", name.trim())
-            .putString("profile_email", email.trim())
-            .putString("profile_phone", phone.trim())
-            .apply()
+        viewModelScope.launch {
+            updateProfileDataUseCase(name, email, phone)
+        }
     }
 
     fun saveIngredient(name: String, category: String, userCost: Double, id: Long = 0L) {
         val currentUserId = SessionManager.activeUserIdFlow.value
-        val entity = IngredientEntity(
-            id = id,
-            userId = currentUserId,
-            name = name.trim(),
-            category = category,
-            userCost = userCost
-        )
-        viewModelScope.launch(Dispatchers.IO) {
-            ingredientDao.insertIngredient(entity)
-            if (SessionManager.hasCloudJwt(appContext)) {
-                val token = SessionManager.getSessionToken(appContext) ?: return@launch
-                val baseUrl = SessionManager.getApiBaseUrl(appContext)
-                runCatching {
-                    ChefsitoCloudApiService.upsertPantryItem(baseUrl, token, entity)
-                }
-            }
+        viewModelScope.launch {
+            saveIngredientUseCase(
+                IngredientEntity(
+                    id = id,
+                    userId = currentUserId,
+                    name = name.trim(),
+                    category = category,
+                    userCost = userCost
+                )
+            )
         }
     }
 
     fun removeIngredient(ingredient: IngredientEntity) {
-        viewModelScope.launch(Dispatchers.IO) {
-            ingredientDao.deleteIngredient(ingredient)
-            if (SessionManager.hasCloudJwt(appContext)) {
-                val token = SessionManager.getSessionToken(appContext) ?: return@launch
-                val baseUrl = SessionManager.getApiBaseUrl(appContext)
-                runCatching {
-                    ChefsitoCloudApiService.deletePantryItem(baseUrl, token, ingredient.name)
-                }
-            }
+        viewModelScope.launch {
+            deleteIngredientUseCase(ingredient)
         }
+    }
+
+    fun togglePantryStatus(ingredient: IngredientEntity) {
+        viewModelScope.launch {
+            togglePantryStatusUseCase(ingredient)
+        }
+    }
+}
+
+class ChefViewModelFactory(
+    private val application: Application,
+    private val getAllIngredientsUseCase: GetAllIngredientsUseCase,
+    private val getPantryIngredientsUseCase: GetPantryIngredientsUseCase,
+    private val saveIngredientUseCase: SaveIngredientUseCase,
+    private val deleteIngredientUseCase: DeleteIngredientUseCase,
+    private val togglePantryStatusUseCase: TogglePantryStatusUseCase,
+    private val getBudgetUseCase: GetBudgetUseCase,
+    private val updateBudgetUseCase: UpdateBudgetUseCase,
+    private val updateProfileImageUseCase: UpdateProfileImageUseCase,
+    private val deleteProfileImageUseCase: DeleteProfileImageUseCase,
+    private val updateProfileDataUseCase: UpdateProfileDataUseCase
+) : androidx.lifecycle.ViewModelProvider.Factory {
+    @Suppress("UNCHECKED_CAST")
+    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(ChefViewModel::class.java)) {
+            return ChefViewModel(
+                application = application,
+                getAllIngredientsUseCase = getAllIngredientsUseCase,
+                getPantryIngredientsUseCase = getPantryIngredientsUseCase,
+                saveIngredientUseCase = saveIngredientUseCase,
+                deleteIngredientUseCase = deleteIngredientUseCase,
+                togglePantryStatusUseCase = togglePantryStatusUseCase,
+                getBudgetUseCase = getBudgetUseCase,
+                updateBudgetUseCase = updateBudgetUseCase,
+                updateProfileImageUseCase = updateProfileImageUseCase,
+                deleteProfileImageUseCase = deleteProfileImageUseCase,
+                updateProfileDataUseCase = updateProfileDataUseCase
+            ) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

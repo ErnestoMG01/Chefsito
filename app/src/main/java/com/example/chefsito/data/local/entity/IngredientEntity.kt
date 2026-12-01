@@ -22,6 +22,10 @@ data class IngredientEntity(
     val userId: Long = 0L,
     val name: String,
     val category: String, // "Proteínas", "Vegetales", "Abarrotes", etc.
-    val userCost: Double,
+    val userCost: Double = 0.0,
     val isInPantry: Boolean = true
-)
+) {
+    /** @deprecated Usa [userCost] directamente. Mantenido para compatibilidad. */
+    @Deprecated("Usa userCost directamente", ReplaceWith("userCost"))
+    val price: Double get() = userCost
+}
