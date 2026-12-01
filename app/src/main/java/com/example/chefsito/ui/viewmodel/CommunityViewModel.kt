@@ -3,9 +3,12 @@ package com.example.chefsito.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.chefsito.data.remote.CommunityRecipe
+import com.example.chefsito.domain.model.CommunityRecipesUiState
+import com.example.chefsito.domain.usecase.GetCommunityRecipesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 /**
@@ -23,6 +26,9 @@ sealed interface CommunityUiState {
     ) : CommunityUiState
 }
 
+class CommunityViewModel(
+    private val getCommunityRecipesUseCase: GetCommunityRecipesUseCase
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow<CommunityUiState>(CommunityUiState.Loading)
     val uiState: StateFlow<CommunityUiState> = _uiState.asStateFlow()
@@ -45,12 +51,23 @@ sealed interface CommunityUiState {
 
     fun loadRecipes() {
         viewModelScope.launch {
-                    }
+            getCommunityRecipesUseCase().collect { state ->
+                _uiState.value = when (state) {
+                    is CommunityRecipesUiState.Loading -> CommunityUiState.Loading
+                    is CommunityRecipesUiState.Success -> CommunityUiState.Success(state.recipes)
+                    is CommunityRecipesUiState.Error -> CommunityUiState.Error(state.message, state.fallback)
                 }
+            }
         }
     }
 
     fun retry() = loadRecipes()
 
+    /** Recarga forzada desde la API. */
+    fun refresh() {
+        viewModelScope.launch {
+            getCommunityRecipesUseCase.refresh()
+            loadRecipes()
         }
+    }
 }

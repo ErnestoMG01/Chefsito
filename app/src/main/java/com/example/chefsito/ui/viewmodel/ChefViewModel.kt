@@ -5,7 +5,9 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.chefsito.data.local.ChefsitoDatabase
 import com.example.chefsito.data.local.entity.IngredientEntity
+import com.example.chefsito.data.remote.ChefsitoCloudApiService
 import com.example.chefsito.domain.usecase.DeleteIngredientUseCase
 import com.example.chefsito.domain.usecase.DeleteProfileImageUseCase
 import com.example.chefsito.domain.usecase.GetAllIngredientsUseCase
@@ -39,6 +41,12 @@ class ChefViewModel(
     private val updateProfileDataUseCase: UpdateProfileDataUseCase
 ) : AndroidViewModel(application) {
 
+    private val appContext = application.applicationContext
+    private val ingredientDao = ChefsitoDatabase.getDatabase(application).ingredientDao()
+
+    /**
+     * Despensa reactiva aislada por el usuario con sesión activa (vía Use Case + Repository).
+     */
     val pantryIngredients: StateFlow<List<IngredientEntity>> =
         getPantryIngredientsUseCase()
             .stateIn(
@@ -47,16 +55,73 @@ class ChefViewModel(
                 initialValue = emptyList()
             )
 
-    private val _userBudget = MutableStateFlow(0.0)
+    private val _userBudget = MutableStateFlow(150.0)
     val userBudget: StateFlow<Double> = _userBudget.asStateFlow()
 
+    private val _profileImagePath = MutableStateFlow<String?>(null)
+    val profileImagePath: StateFlow<String?> = _profileImagePath.asStateFlow()
+
+    private val _profileName = MutableStateFlow("")
+    val profileName: StateFlow<String> = _profileName.asStateFlow()
+
+    private val _profileEmail = MutableStateFlow("")
+    val profileEmail: StateFlow<String> = _profileEmail.asStateFlow()
+
+    private val _profilePhone = MutableStateFlow("")
+    val profilePhone: StateFlow<String> = _profilePhone.asStateFlow()
+
+    private val _awsApiBaseUrl = MutableStateFlow(SessionManager.getApiBaseUrl(application))
+    val awsApiBaseUrl: StateFlow<String> = _awsApiBaseUrl.asStateFlow()
+
     init {
-        loadBudget()
+        viewModelScope.launch {
+            SessionManager.activeUserIdFlow.collect { userId ->
+                reloadUserPreferences(userId)
+                syncPantryFromCloudIfAuthenticated(userId)
+            }
+        }
     }
 
-    private fun loadBudget() {
+    private fun reloadUserPreferences(userId: Long) {
         viewModelScope.launch {
             _userBudget.value = getBudgetUseCase()
+            val prefs = appContext.getSharedPreferences("chefsito_prefs_$userId", Context.MODE_PRIVATE)
+            _profileImagePath.value = prefs.getString("profile_image_path", null)
+                ?: SessionManager.getProfileImagePath(appContext)
+            _profileName.value = prefs.getString("profile_name", "")
+                ?.ifBlank { SessionManager.getUserName(appContext).orEmpty() }
+                .orEmpty()
+            _profileEmail.value = prefs.getString("profile_email", "")
+                ?.ifBlank { SessionManager.getUserEmail(appContext).orEmpty() }
+                .orEmpty()
+            _profilePhone.value = prefs.getString("profile_phone", "").orEmpty()
+            _awsApiBaseUrl.value = SessionManager.getApiBaseUrl(appContext)
+        }
+    }
+
+    fun syncPantryFromCloudIfAuthenticated(userId: Long = SessionManager.activeUserIdFlow.value) {
+        if (!SessionManager.hasCloudJwt(appContext)) return
+        val token = SessionManager.getSessionToken(appContext) ?: return
+        val baseUrl = SessionManager.getApiBaseUrl(appContext)
+
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching {
+                val remoteItems = ChefsitoCloudApiService.fetchUserPantry(baseUrl, token, userId)
+                for (remote in remoteItems) {
+                    val existing = ingredientDao.getIngredientByUserAndName(userId, remote.name)
+                    if (existing == null) {
+                        ingredientDao.insertIngredient(remote.copy(id = 0L, userId = userId))
+                    } else {
+                        ingredientDao.updateIngredient(
+                            existing.copy(
+                                category = remote.category,
+                                userCost = remote.userCost,
+                                isInPantry = remote.isInPantry
+                            )
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -67,8 +132,11 @@ class ChefViewModel(
         }
     }
 
-    private val _profileImagePath = MutableStateFlow<String?>(null)
-    val profileImagePath: StateFlow<String?> = _profileImagePath.asStateFlow()
+    fun updateAwsApiBaseUrl(newUrl: String) {
+        SessionManager.saveApiBaseUrl(appContext, newUrl)
+        _awsApiBaseUrl.value = SessionManager.getApiBaseUrl(appContext)
+        syncPantryFromCloudIfAuthenticated()
+    }
 
     fun updateProfileImage(context: Context, uri: Uri) {
         viewModelScope.launch {
@@ -86,29 +154,6 @@ class ChefViewModel(
         }
     }
 
-    // ---- Datos personales del perfil (se guardan en el teléfono) ----
-    private val _profileName = MutableStateFlow("")
-    val profileName: StateFlow<String> = _profileName.asStateFlow()
-
-    private val _profileEmail = MutableStateFlow("")
-    val profileEmail: StateFlow<String> = _profileEmail.asStateFlow()
-
-    private val _profilePhone = MutableStateFlow("")
-    val profilePhone: StateFlow<String> = _profilePhone.asStateFlow()
-
-    init {
-        loadProfileData()
-    }
-
-    private fun loadProfileData() {
-        viewModelScope.launch {
-            val prefs = getApplication<Application>().getSharedPreferences("chefsito_prefs_", Context.MODE_PRIVATE)
-            _profileName.value = prefs.getString("profile_name", "") ?: ""
-            _profileEmail.value = prefs.getString("profile_email", "") ?: ""
-            _profilePhone.value = prefs.getString("profile_phone", "") ?: ""
-        }
-    }
-
     fun updateProfileData(name: String, email: String, phone: String) {
         _profileName.value = name.trim()
         _profileEmail.value = email.trim()
@@ -119,10 +164,12 @@ class ChefViewModel(
     }
 
     fun saveIngredient(name: String, category: String, userCost: Double, id: Long = 0L) {
+        val currentUserId = SessionManager.activeUserIdFlow.value
         viewModelScope.launch {
             saveIngredientUseCase(
                 IngredientEntity(
                     id = id,
+                    userId = currentUserId,
                     name = name.trim(),
                     category = category,
                     userCost = userCost

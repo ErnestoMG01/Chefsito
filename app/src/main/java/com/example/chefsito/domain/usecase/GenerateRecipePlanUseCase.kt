@@ -9,8 +9,8 @@ import com.example.chefsito.domain.model.DayPlan
 import com.example.chefsito.domain.model.MealOptionGroup
 import com.example.chefsito.domain.model.RecipePlanResult
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * Caso de uso para generar planes de recetas (Día / Semana).
@@ -40,7 +40,7 @@ class GenerateRecipePlanUseCase constructor(
         try {
             if (budget <= 0.0) {
                 return@withContext Result.failure(
-                    IllegalArgumentException("El presupuesto debe ser mayor a \$0.00")
+                    IllegalArgumentException("El presupuesto debe ser mayor a $0.00")
                 )
             }
 
@@ -84,23 +84,25 @@ class GenerateRecipePlanUseCase constructor(
 
         val message = buildString {
             append("Plan de $day: ")
-            append("\$totalOptions opciones para \${grouped.size} tipo(s) de comida")
+            append("$totalOptions opciones para ${grouped.size} tipo(s) de comida")
             if (missingCount == 0) {
                 append(" · tienes todo en casa")
             } else {
-                append(" · faltan \$missingCount ingrediente(s) en la opción principal")
+                append(" · faltan $missingCount ingrediente(s) en la opción principal")
             }
-            append(" · presupuesto: \$\${budget.toInt()}")
+            append(" · presupuesto: $${budget.toInt()}")
         }
 
-        return Result.success(RecipePlanResult(
-            planType = "Día",
-            recommendations = grouped.mapNotNull { it.options.firstOrNull() },
-            mealOptions = grouped,
-            weeklyPlans = emptyList(),
-            selectedDay = day,
-            message = message
-        ))
+        return Result.success(
+            RecipePlanResult(
+                planType = "Día",
+                recommendations = grouped.mapNotNull { it.options.firstOrNull() },
+                mealOptions = grouped,
+                weeklyPlans = emptyList(),
+                selectedDay = day,
+                message = message
+            )
+        )
     }
 
     private suspend fun generateWeeklyPlan(
@@ -134,16 +136,18 @@ class GenerateRecipePlanUseCase constructor(
             plan.options.mapNotNull { it.options.firstOrNull() }
         }
 
-        val message = "Plan semanal listo: \$daysWithOptions día(s) con opciones · presupuesto por día: \$\${perDayBudget.toInt()}"
+        val message = "Plan semanal listo: $daysWithOptions día(s) con opciones · presupuesto por día: $${perDayBudget.toInt()}"
 
-        return Result.success(RecipePlanResult(
-            planType = "Semana",
-            recommendations = recommendations,
-            mealOptions = emptyList(),
-            weeklyPlans = weeklyPlans,
-            selectedDay = "",
-            message = message
-        ))
+        return Result.success(
+            RecipePlanResult(
+                planType = "Semana",
+                recommendations = recommendations,
+                mealOptions = emptyList(),
+                weeklyPlans = weeklyPlans,
+                selectedDay = "",
+                message = message
+            )
+        )
     }
 
     private fun groupByMeal(
