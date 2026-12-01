@@ -2,7 +2,6 @@ package com.example.chefsito.data.repository
 
 import com.example.chefsito.data.local.entity.UserEntity
 
-
 interface AuthRepository {
     suspend fun register(name: String, email: String, password: String): Result<UserEntity>
     suspend fun login(email: String, password: String): Result<UserEntity>
