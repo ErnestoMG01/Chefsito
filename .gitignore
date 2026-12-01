@@ -1,6 +1,41 @@
+# ==============================================================================
+# Android / Gradle / Kotlin
+# ==============================================================================
 *.iml
-.gradle
-/local.properties
+.gradle/
+.gradle-local/
+/build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+app/release/
+
+# ==============================================================================
+# Credenciales, firmas y archivos sensibles (Seguridad)
+# ==============================================================================
+local.properties
+keystore.properties
+*.jks
+*.keystore
+**/keyChefsito
+*.pem
+*.ppk
+*.key
+.env
+.env.*
+backend/.env
+backend/.env.*
+!.env.example
+!backend/.env.example
+
+# ==============================================================================
+# IDE (Android Studio / IntelliJ) y Sistema Operativo
+# ==============================================================================
 /.idea/caches
 /.idea/libraries
 /.idea/modules.xml
@@ -8,8 +43,19 @@
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
 .DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+Thumbs.db
+
+# ==============================================================================
+# Backend Python / Docker / Logs temporales
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.sqlite3
+*.db
+*.log
+build.log
+out.txt
+err.txt

@@ -33,6 +33,7 @@ from .security import (
     get_optional_user,
     hash_password,
     verify_admin_key,
+    verify_admin_or_user,
     verify_password,
 )
 
@@ -249,7 +250,7 @@ def list_recipes(
 def create_or_update_dynamic_recipe(
     payload: RecipeCreateRequest,
     db: Session = Depends(get_db),
-    _: None = Depends(verify_admin_key),
+    _: None = Depends(verify_admin_or_user),
 ):
     """
     Permite agregar o actualizar nuevas recetas en caliente en la base de datos de AWS

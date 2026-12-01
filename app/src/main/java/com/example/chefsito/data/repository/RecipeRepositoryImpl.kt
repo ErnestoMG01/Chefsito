@@ -156,12 +156,14 @@ class RecipeRepositoryImpl(
         val cleanTitle = title.trim()
         require(cleanTitle.isNotBlank()) { "El título de la receta es obligatorio" }
 
-        // 1. Intentar publicar primero en el servidor AWS para que todos los usuarios la reciban
+        // 1. Intentar publicar primero en el servidor AWS usando el JWT del usuario autenticado
         if (appContext != null) {
             val baseUrl = SessionManager.getApiBaseUrl(appContext)
+            val jwtToken = SessionManager.getSessionToken(appContext)
             val cloudRecipe = runCatching {
                 ChefsitoCloudApiService.createCloudRecipe(
                     baseUrl = baseUrl,
+                    jwtToken = jwtToken,
                     title = cleanTitle,
                     description = description.trim(),
                     mealType = mealType,

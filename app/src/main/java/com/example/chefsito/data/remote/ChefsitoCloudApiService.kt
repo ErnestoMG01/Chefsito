@@ -37,7 +37,6 @@ data class CloudSyncReport(
 object ChefsitoCloudApiService {
 
     private const val TIMEOUT_MS = 8_000
-    private const val DEFAULT_ADMIN_KEY = "chefsito-admin-243873"
 
     suspend fun register(
         baseUrl: String,
@@ -111,6 +110,7 @@ object ChefsitoCloudApiService {
 
     suspend fun createCloudRecipe(
         baseUrl: String,
+        jwtToken: String? = null,
         title: String,
         description: String,
         mealType: String,
@@ -135,7 +135,7 @@ object ChefsitoCloudApiService {
             url = "$baseUrl/api/v1/recipes",
             method = "POST",
             body = payload.toString(),
-            extraHeaders = mapOf("X-Admin-Key" to DEFAULT_ADMIN_KEY)
+            jwtToken = jwtToken
         )
         parseRecipeEntity(response)
     }

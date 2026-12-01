@@ -1,4 +1,5 @@
 import os
+import secrets
 import time
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -13,13 +14,12 @@ from sqlalchemy.orm import Session
 from .database import get_db
 from .models import User
 
-JWT_SECRET_KEY = os.getenv(
-    "JWT_SECRET_KEY",
-    "chefsito-aws-lab-super-secret-jwt-key-243873-change-in-prod",
-)
+# Credenciales inyectadas exclusivamente desde variables de entorno (.env en servidor AWS).
+# En ausencia de variable (solo desarrollo local efímero), se genera una clave aleatoria en memoria.
+JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(48)
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
 JWT_EXPIRE_MINUTES = int(os.getenv("JWT_EXPIRE_MINUTES", "10080"))  # 7 días
-ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "chefsito-admin-243873")
+ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "")
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -122,8 +122,22 @@ def get_optional_user(
 
 
 def verify_admin_key(x_admin_key: Optional[str] = Header(default=None)):
-    if x_admin_key != ADMIN_API_KEY:
+    if not ADMIN_API_KEY or not x_admin_key or not secrets.compare_digest(x_admin_key, ADMIN_API_KEY):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Se requiere cabecera X-Admin-Key válida para gestionar el catálogo global",
         )
+
+
+def verify_admin_or_user(
+    x_admin_key: Optional[str] = Header(default=None),
+    current_user: Optional[User] = Depends(get_optional_user),
+):
+    if current_user is not None:
+        return
+    if ADMIN_API_KEY and x_admin_key and secrets.compare_digest(x_admin_key, ADMIN_API_KEY):
+        return
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Se requiere sesión JWT activa o cabecera X-Admin-Key válida",
+    )

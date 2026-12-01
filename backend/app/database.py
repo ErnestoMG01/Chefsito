@@ -2,11 +2,11 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# Si no hay DATABASE_URL configurada, usa SQLite local para pruebas rápidas;
-# en AWS EC2 + RDS PostgreSQL se inyecta postgresql://...
+# En AWS EC2 + RDS PostgreSQL (o Docker Compose) se inyecta DATABASE_URL por variable de entorno (.env).
+# Si no se define en desarrollo local, usa SQLite local sin requerir credenciales embebidas.
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://chefsito_admin:ChefsitoSecure2026!@db:5432/chefsito_db",
+    "sqlite:///./chefsito_local.db",
 )
 
 # Ajuste automático por si el proveedor entrega postgres:// en vez de postgresql://
