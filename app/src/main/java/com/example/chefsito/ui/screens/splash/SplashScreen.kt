@@ -147,6 +147,17 @@ fun SplashScreen(
                 assetName = "logo_card.html"
             )
         }
+
+        // Versión de la app mostrada en la parte inferior durante la carga
+        Text(
+            text = "v1.0.0",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = TintaComic.copy(alpha = 0.55f),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp)
+        )
     }
 }
 

@@ -93,19 +93,7 @@ class MainActivity : ComponentActivity() {
             )
 
             // ViewModel de la sección "Recetas de la Comunidad" (API externa).
-            val communityViewModel: CommunityViewModel = viewModel(
-                factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-                    @Suppress("UNCHECKED_CAST")
-                    override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                        if (modelClass.isAssignableFrom(CommunityViewModel::class.java)) {
-                            return CommunityViewModel(
-                                getCommunityRecipesUseCase = GetCommunityRecipesUseCase(application.communityRepository)
-                            ) as T
-                        }
-                        throw IllegalArgumentException("Unknown ViewModel class")
-                    }
-                }
-            )
+            val communityViewModel: CommunityViewModel = viewModel()
             
             ChefsitoTheme {
                 val navController = rememberNavController()
