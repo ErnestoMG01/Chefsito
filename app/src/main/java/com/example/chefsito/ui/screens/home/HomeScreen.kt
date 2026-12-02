@@ -90,6 +90,12 @@ fun HomeScreen(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
+                    text = "v1.0.0",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = NaranjaCoral
+                )
+                Text(
                     text = formattedCurrentDate,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,

@@ -204,6 +204,23 @@ fun AuthScreen(
                     fontWeight = FontWeight.SemiBold,
                     color = TintaComic.copy(alpha = 0.85f)
                 )
+
+                // Versión de la app mostrada abajo del logo
+                Box(
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .border(1.5.dp, TintaComic, RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(BlancoPuro)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "v1.0.0",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TintaComic
+                    )
+                }
             }
         }
 
