@@ -295,5 +295,11 @@ Aplicación Android `com.example.chefsito` 100% local (sin IA) con:
 - [x] `docs/manual-tecnico.md` con los 10 apartados de la rúbrica, 8 diagramas y tablas de trazabilidad.
 - [x] Diagramas extraídos a `docs/img/fig-01..fig-08`.
 - [x] `README.md` actualizado a `v1.0.1`, rama `main`, sección de compilación/firma y enlace al manual.
-- [ ] Evidencias de compilación, firma, instalación y operación en `docs/evidencias/` (en proceso).
+- [x] Evidencias de compilación, firma, instalación y operación en `docs/evidencias/` (8 archivos del apartado 07 y 5 capturas del apartado 09).
 - [x] Repositorio consolidado en `feat/243873` con el merge `d196355` de `origin/feat/develop`.
+- [x] Versión publicada: `main` y tag anotado `v1.0.1` en GitHub, con release que adjunta APK, AAB, `SHA256SUMS.txt` y manual PDF.
+  - URL: <https://github.com/ErnestoMG01/Chefsito/releases/tag/v1.0.1>
+  - Commit funcional de la versión: `6992adb42bf418375d4fb8f100b6ff800cdf93d6`.
+- [x] APK v1.0.1 instalado y ejecutado en emulador `Pixel_8` (Android 17): `versionCode 2`, `versionName 1.0.1`, sin crashes.
+- [ ] Instalación en teléfono físico `M76DPR8PWC4P9PYT`: pendiente de habilitar "Instalar por USB" en MIUI (el equipo se desconectó del ADB).
+- [ ] Evidencia de salud del backend AWS: la instancia del laboratorio dejó de responder al cierre (puerto 8000 rechaza conexiones); se conservan las verificaciones realizadas durante la sesión (`/health` 200, 36 recetas, JWT y endpoints probados).

@@ -165,8 +165,8 @@ $sdk = "$env:LOCALAPPDATA\Android\Sdk"
 
 - `versionCode = 2`, `versionName = "1.0.1"`, `applicationId = com.upchiapas.chefsito`.
 - Certificado release: RSA 2048, SHA-256 `1D:50:1B:42:15:9C:66:97:B9:D1:14:25:40:44:70:C1:6E:5C:CE:E6:EA:87:05:5A:F6:ED:B0:BA:A0:71:ED:CF`.
-- Los binarios no se versionan; se adjuntan al **GitHub Release `v1.0.1`** junto con `SHA256SUMS.txt`.
-- El procedimiento completo, los hashes y las evidencias están en el [Manual Técnico](docs/manual-tecnico.md) (apartado 07).
+- Los binarios no se versionan; se adjuntan al **[GitHub Release `v1.0.1`](https://github.com/ErnestoMG01/Chefsito/releases/tag/v1.0.1)** junto con `SHA256SUMS.txt` y el manual técnico en PDF.
+- El procedimiento completo, los hashes y las evidencias están en el [Manual Técnico](docs/manual-tecnico.md) (apartado 07) y en [docs/evidencias](docs/evidencias/README.md).
 
 ---
 
