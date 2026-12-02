@@ -272,3 +272,28 @@ Aplicación Android `com.example.chefsito` 100% local (sin IA) con:
 - [x] Integración final en `feat/develop` y creación del tag anotado **`v1.0.0`**.
 - [x] Configuración de empaquetado y firma digital release (`app/build.gradle.kts` con `signingConfigs` vía `keystore.properties`, `versionName = "1.0.0"`, `versionCode = 1`, `keystore.properties.example`, KeyStore `app/chefsito-release.jks` protegido por `.gitignore`).
 - [x] Compilación y verificación criptográfica de `app-release.apk` (`apksigner`) y `app-release.aab` (`jarsigner`), pruebas unitarias `ChefsitoDomainTest` + `ExampleUnitTest` (6/6 aprobadas), suite backend (`6/6` checks) e instalación y ejecución verificada en dispositivo físico (`M76DPR8PWC4P9PYT`, `25078RA3EL`).
+
+## 11. Iteración 5 (Entrega Final `v1.0.1`): Corrección de arranque release, manual técnico y evidencias
+
+### 11.1 Corrección del crash de arranque en release
+- [x] Diagnóstico del `IllegalAccessError: Class kotlin.sequences.d extended by class re1 is inaccessible` provocado por el repackaging de R8.
+- [x] `app/build.gradle.kts`: `versionCode = 2`, `versionName = "1.0.1"` y `packageScope = setOf("androidx.**")` (se excluye `kotlin.**` del repackaging).
+- [x] `app/src/main/keepRules/rules.keep`: regla `-keep class kotlin.sequences.** { *; }`.
+- [x] `versionName` mostrado en Splash/Auth/Home desde `BuildConfig.VERSION_NAME` (adiós al texto fijo `v1.0.0`).
+- [x] `UserDao`: `updateUser` y `updatePasswordHash`.
+- [x] `AuthRepositoryImpl`: `mirrorCloudUser()` con upsert; corrige el `ABORT` que crasheaba en el segundo login.
+- [x] `ExampleInstrumentedTest`: paquete esperado `com.upchiapas.chefsito`.
+
+### 11.2 Cambio de contraseña real (antes simulado)
+- [x] Backend: `ChangePasswordRequest` y `POST /api/v1/auth/change-password` (rate limit, verificación de la contraseña actual, rehash Bcrypt y rechazo de contraseña repetida).
+- [x] Android: `ChefsitoCloudApiService.changePassword(...)`.
+- [x] `ChefViewModel.changePassword(...)`: nube con JWT y respaldo local en Room; sincroniza el hash local tras un cambio exitoso.
+- [x] `ProfileScreen`: botón conectado al ViewModel, estado de carga y mensajes de éxito/error.
+- [x] `MessageType.ERROR` añadido a `ChefsitoMessageBanner`.
+
+### 11.3 Documentación y evidencias
+- [x] `docs/manual-tecnico.md` con los 10 apartados de la rúbrica, 8 diagramas y tablas de trazabilidad.
+- [x] Diagramas extraídos a `docs/img/fig-01..fig-08`.
+- [x] `README.md` actualizado a `v1.0.1`, rama `main`, sección de compilación/firma y enlace al manual.
+- [ ] Evidencias de compilación, firma, instalación y operación en `docs/evidencias/` (en proceso).
+- [x] Repositorio consolidado en `feat/243873` con el merge `d196355` de `origin/feat/develop`.

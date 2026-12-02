@@ -21,7 +21,8 @@ import com.example.chefsito.ui.theme.*
 enum class MessageType {
     SUCCESS,
     DELETE,
-    WARNING
+    WARNING,
+    ERROR
 }
 
 @Composable
@@ -35,6 +36,7 @@ fun ChefsitoMessageBanner(
         MessageType.SUCCESS -> VerdeFresco to Icons.Default.Check
         MessageType.DELETE -> NaranjaCoral to Icons.Default.Delete
         MessageType.WARNING -> AmarilloMostaza to Icons.Default.Warning
+        MessageType.ERROR -> NaranjaCoral to Icons.Default.Warning
     }
 
     Row(

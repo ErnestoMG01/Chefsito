@@ -34,6 +34,7 @@ import coil.compose.rememberAsyncImagePainter
 import com.example.chefsito.data.remote.CommunityRecipe
 import com.example.chefsito.ui.theme.*
 import com.example.chefsito.ui.viewmodel.CommunityUiState
+import com.upchiapas.chefsito.BuildConfig
 import com.example.chefsito.utils.SessionManager
 import java.io.File
 import java.text.SimpleDateFormat
@@ -90,7 +91,7 @@ fun HomeScreen(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "v1.0.0",
+                    text = "v${BuildConfig.VERSION_NAME}",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     color = NaranjaCoral

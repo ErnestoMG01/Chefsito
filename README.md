@@ -1,4 +1,4 @@
-# Chefsito (`v1.0.0`)
+# Chefsito (`v1.0.1`)
 
 Aplicación Android nativa (`com.upchiapas.chefsito`) con arquitectura híbrida **Offline-First + Cloud AWS** para planear recetas mexicanas con base en la despensa personal de cada usuario, el costo real que pagó por cada ingrediente y un presupuesto objetivo (diario o semanal).
 
@@ -52,7 +52,7 @@ Repositorios (AuthRepository, RecipeRepository, IngredientRepository, CommunityR
 - **Modo Paso a Paso + Audio Nativo (`TextToSpeech` `es-MX`):** botones *Escuchar receta* / *Escuchar paso* y *Detener audio* con liberación automática de recursos.
 - **Exportación a PDF nativo (`PdfExporter`):** genera una ficha estilizada con `android.graphics.pdf.PdfDocument` (costos, ingredientes, pasos) y la abre o comparte vía `FileProvider`.
 - **Recetas Inspiradoras de la Red:** sección interactiva en *Inicio* con vista de detalle (`CommunityRecipeDetailScreen`) y respaldo local offline.
-- **Perfil y Galería:** selección y **eliminación** de foto de perfil con confirmación, visibilidad de contraseñas y configuración en vivo del endpoint del servidor AWS.
+- **Perfil y Galería:** selección y **eliminación** de foto de perfil con confirmación, visibilidad de contraseñas, **cambio de contraseña real** (Bcrypt en AWS con respaldo local) y configuración en vivo del endpoint del servidor AWS.
 
 ---
 
@@ -93,6 +93,10 @@ Chefsito/
 ├── docker-compose.yml                        # Orquestación Docker (API FastAPI + PostgreSQL 16)
 ├── deploy_aws_ec2.sh                         # Script de aprovisionamiento y firewall UFW para AWS EC2
 ├── AWS_DEPLOYMENT_GUIDE.md                   # Guía completa de despliegue y seguridad en AWS Lab
+├── docs/
+│   ├── manual-tecnico.md                     # Manual técnico de 10 apartados
+│   ├── img/                                  # Diagramas del sistema (fig-01..fig-08)
+│   └── evidencias/                           # Evidencias de compilación, firma y operación
 ├── .gitignore                                # Exclusión de binarios, logs, keystores y archivos .env
 └── README.md
 ```
@@ -107,8 +111,8 @@ Chefsito/
 
 ### 1. Compilar y Ejecutar la App Android
 ```bash
-# Clonar el repositorio en la rama de integración
-git clone -b feat/develop https://github.com/ErnestoMG01/Chefsito.git
+# Clonar el repositorio (rama main, versión entregada)
+git clone https://github.com/ErnestoMG01/Chefsito.git
 cd Chefsito
 
 # Compilar el APK Debug (Windows)
@@ -135,17 +139,46 @@ El APK generado se ubica en `app/build/outputs/apk/debug/app-debug.apk`.
 
 Para el despliegue completo en **AWS Academy Learner Lab (EC2 + Amazon RDS + Elastic IP + Security Groups)** consulta [AWS_DEPLOYMENT_GUIDE.md](AWS_DEPLOYMENT_GUIDE.md).
 
+### 3. Compilar y Firmar el Release (APK + AAB)
+
+El proyecto lee las credenciales de firma desde `keystore.properties` (no versionado) o desde las variables de entorno `CHEF_KEYSTORE_FILE`, `CHEF_KEYSTORE_PASSWORD`, `CHEF_KEY_ALIAS` y `CHEF_KEY_PASSWORD`. La plantilla `keystore.properties.example` documenta las claves.
+
+```powershell
+# Compilar, probar y firmar
+.\gradlew.bat clean testDebugUnitTest assembleRelease bundleRelease
+```
+
+| Artefacto | Ruta | Firma |
+|---|---|---|
+| APK release | `app/build/outputs/apk/release/app-release.apk` | APK Signature Scheme v2 |
+| AAB release | `app/build/outputs/bundle/release/app-release.aab` | `SHA256withRSA` (JAR signing) |
+
+Verificación:
+
+```powershell
+$sdk = "$env:LOCALAPPDATA\Android\Sdk"
+& "$sdk\build-tools\36.0.0\apksigner.bat" verify --verbose --print-certs `
+  app\build\outputs\apk\release\app-release.apk
+& "$env:JAVA_HOME\bin\jarsigner.exe" -verify `
+  app\build\outputs\bundle\release\app-release.aab
+```
+
+- `versionCode = 2`, `versionName = "1.0.1"`, `applicationId = com.upchiapas.chefsito`.
+- Certificado release: RSA 2048, SHA-256 `1D:50:1B:42:15:9C:66:97:B9:D1:14:25:40:44:70:C1:6E:5C:CE:E6:EA:87:05:5A:F6:ED:B0:BA:A0:71:ED:CF`.
+- Los binarios no se versionan; se adjuntan al **GitHub Release `v1.0.1`** junto con `SHA256SUMS.txt`.
+- El procedimiento completo, los hashes y las evidencias están en el [Manual Técnico](docs/manual-tecnico.md) (apartado 07).
+
 ---
 
 ## Gestión de Ramas, Versionado y Equipo
 
 ### Estrategia de Ramas y Control de Versiones
-- `main`: rama base inicial del repositorio.
-- `feat/develop`: rama principal de integración donde converge la versión final del proyecto.
+- `main`: rama por defecto y **versión final entregada** (`v1.0.1`).
+- `feat/develop`: rama de integración donde convergió el proyecto antes de la entrega.
 - `feat/243873`: rama de desarrollo para backend cloud AWS, base de datos multiusuario, sincronización remota y catálogo dinámico.
 - `feat/253414`: rama de desarrollo para Clean Architecture (capa de dominio / Use Cases), refactorización de ViewModels, mejoras de UI en Perfil y exportador PDF.
 - **Nomenclatura de commits:** Convención descriptiva (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `merge:`).
-- **Control de versiones (SemVer):** Entrega final identificada mediante el tag anotado **`v1.0.0`**.
+- **Control de versiones (SemVer):** Entrega final identificada mediante el tag anotado **`v1.0.1`** (`versionCode 2`). La versión previa `v1.0.0` se conserva como historial.
 
 ### Integrantes y Participación
 - **Ernesto (`Ernesto` — rama `feat/243873`):** Autenticación, motor de costos, catálogo mexicano, API externa, backend cloud AWS (FastAPI + PostgreSQL + Docker + RDS/EC2), aislamiento multiusuario e ingesta dinámica de recetas.

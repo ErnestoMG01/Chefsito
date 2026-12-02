@@ -49,6 +49,7 @@ import com.example.chefsito.ChefsitoApplication
 import com.example.chefsito.ui.components.AuthLogoWebView
 
 import com.example.chefsito.ui.theme.*
+import com.upchiapas.chefsito.BuildConfig
 import com.example.chefsito.ui.viewmodel.AuthViewModel
 import com.example.chefsito.ui.viewmodel.AuthViewModelFactory
 import com.example.chefsito.utils.SessionManager
@@ -215,7 +216,7 @@ fun AuthScreen(
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
                     Text(
-                        text = "v1.0.0",
+                        text = "v${BuildConfig.VERSION_NAME}",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = TintaComic

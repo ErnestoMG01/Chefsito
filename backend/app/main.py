@@ -16,6 +16,7 @@ from .recipe_ingestor import (
 )
 from .schemas import (
     AuthResponse,
+    ChangePasswordRequest,
     DynamicSyncResult,
     LoginRequest,
     PantryItemRequest,
@@ -191,6 +192,39 @@ def update_my_profile(
     db.commit()
     db.refresh(current_user)
     return UserDto.model_validate(current_user)
+
+
+@app.post(
+    "/api/v1/auth/change-password",
+    tags=["Autenticación Multiusuario"],
+)
+def change_my_password(
+    payload: ChangePasswordRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Cambia la contraseña del usuario autenticado validando la actual.
+
+    La contraseña se almacena con Bcrypt (12 rondas + salt), igual que en el
+    registro y el login, por lo que el cambio es efectivo de inmediato.
+    """
+    check_rate_limit(request)
+
+    if not verify_password(payload.current_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="La contraseña actual no es correcta",
+        )
+    if verify_password(payload.new_password, current_user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="La nueva contraseña debe ser diferente de la actual",
+        )
+
+    current_user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    return {"detail": "Contraseña actualizada correctamente"}
 
 
 # ==============================================================================

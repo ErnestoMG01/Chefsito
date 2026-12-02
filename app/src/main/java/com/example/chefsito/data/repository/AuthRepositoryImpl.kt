@@ -43,13 +43,13 @@ class AuthRepositoryImpl(
             }
             if (cloudAttempt.isSuccess) {
                 val cloudAuth = cloudAttempt.getOrThrow()
-                val localMirror = UserEntity(
-                    id = cloudAuth.user.id,
-                    name = cloudAuth.user.name,
-                    email = cloudAuth.user.email,
-                    passwordHash = PasswordHasher.sha256(password)
+                val localMirror = mirrorCloudUser(
+                    UserEntity(
+                        name = cloudAuth.user.name,
+                        email = cloudAuth.user.email,
+                        passwordHash = PasswordHasher.sha256(password)
+                    )
                 )
-                userDao.registerUser(localMirror)
                 SessionManager.saveSession(
                     context = appContext,
                     userId = localMirror.id,
@@ -102,13 +102,13 @@ class AuthRepositoryImpl(
             }
             if (cloudAttempt.isSuccess) {
                 val cloudAuth = cloudAttempt.getOrThrow()
-                val localMirror = UserEntity(
-                    id = cloudAuth.user.id,
-                    name = cloudAuth.user.name,
-                    email = cloudAuth.user.email,
-                    passwordHash = PasswordHasher.sha256(password)
+                val localMirror = mirrorCloudUser(
+                    UserEntity(
+                        name = cloudAuth.user.name,
+                        email = cloudAuth.user.email,
+                        passwordHash = PasswordHasher.sha256(password)
+                    )
                 )
-                userDao.registerUser(localMirror)
                 SessionManager.saveSession(
                     context = appContext,
                     userId = localMirror.id,
@@ -135,6 +135,26 @@ class AuthRepositoryImpl(
             Result.success(user)
         } catch (e: Exception) {
             Result.failure(Exception("No se pudo iniciar sesión: ${e.message ?: "error desconocido"}"))
+        }
+    }
+
+    /**
+     * Refleja el usuario autenticado en la nube dentro de Room sin fallar si ya
+     * existe. Antes se usaba `registerUser` con estrategia ABORT, lo que lanzaba
+     * una excepción en el segundo login y cerraba la aplicación.
+     */
+    private suspend fun mirrorCloudUser(cloudUser: UserEntity): UserEntity {
+        val existing = userDao.getUserByEmail(cloudUser.email)
+        return if (existing == null) {
+            val localId = userDao.registerUser(cloudUser.copy(id = 0L))
+            cloudUser.copy(id = localId)
+        } else {
+            val merged = existing.copy(
+                name = cloudUser.name,
+                passwordHash = cloudUser.passwordHash
+            )
+            userDao.updateUser(merged)
+            merged
         }
     }
 

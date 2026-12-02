@@ -80,6 +80,7 @@ fun ProfileScreen(
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var messageType by remember { mutableStateOf(MessageType.SUCCESS) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    var isChangingPassword by remember { mutableStateOf(false) }
 
     val imageLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -389,20 +390,35 @@ fun ProfileScreen(
 
                     Button(
                         onClick = {
-                            if (newPassword.length < 8) {
-                                statusMessage = "La nueva contraseña debe tener al menos 8 caracteres."
-                                messageType = MessageType.WARNING
-                            } else if (newPassword != confirmPassword) {
-                                statusMessage = "Las contraseñas nuevas no coinciden."
-                                messageType = MessageType.WARNING
-                            } else {
-                                statusMessage = "Tu contraseña se cambió correctamente."
-                                messageType = MessageType.SUCCESS
-                                currentPassword = ""
-                                newPassword = ""
-                                confirmPassword = ""
+                            when {
+                                currentPassword.isBlank() -> {
+                                    statusMessage = "Ingresa tu contraseña actual."
+                                    messageType = MessageType.WARNING
+                                }
+                                newPassword.length < 8 -> {
+                                    statusMessage = "La nueva contraseña debe tener al menos 8 caracteres."
+                                    messageType = MessageType.WARNING
+                                }
+                                newPassword != confirmPassword -> {
+                                    statusMessage = "Las contraseñas nuevas no coinciden."
+                                    messageType = MessageType.WARNING
+                                }
+                                else -> {
+                                    isChangingPassword = true
+                                    viewModel.changePassword(currentPassword, newPassword) { success, message ->
+                                        isChangingPassword = false
+                                        statusMessage = message
+                                        messageType = if (success) MessageType.SUCCESS else MessageType.ERROR
+                                        if (success) {
+                                            currentPassword = ""
+                                            newPassword = ""
+                                            confirmPassword = ""
+                                        }
+                                    }
+                                }
                             }
                         },
+                        enabled = !isChangingPassword,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
@@ -418,7 +434,11 @@ fun ProfileScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Actualizar contraseña", color = BlancoPuro, fontWeight = FontWeight.Bold)
+                            Text(
+                                text = if (isChangingPassword) "Actualizando..." else "Actualizar contraseña",
+                                color = BlancoPuro,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     }
 
