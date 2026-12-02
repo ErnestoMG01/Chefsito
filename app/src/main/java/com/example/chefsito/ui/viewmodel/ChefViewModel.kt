@@ -18,6 +18,7 @@ import com.example.chefsito.domain.usecase.TogglePantryStatusUseCase
 import com.example.chefsito.domain.usecase.UpdateBudgetUseCase
 import com.example.chefsito.domain.usecase.UpdateProfileDataUseCase
 import com.example.chefsito.domain.usecase.UpdateProfileImageUseCase
+import com.example.chefsito.utils.PasswordHasher
 import com.example.chefsito.utils.SessionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -42,7 +43,9 @@ class ChefViewModel(
 ) : AndroidViewModel(application) {
 
     private val appContext = application.applicationContext
-    private val ingredientDao = ChefsitoDatabase.getDatabase(application).ingredientDao()
+    private val database = ChefsitoDatabase.getDatabase(application)
+    private val ingredientDao = database.ingredientDao()
+    private val userDao = database.userDao()
 
     /**
      * Despensa reactiva aislada por el usuario con sesión activa (vía Use Case + Repository).
@@ -160,6 +163,74 @@ class ChefViewModel(
         _profilePhone.value = phone.trim()
         viewModelScope.launch {
             updateProfileDataUseCase(name, email, phone)
+        }
+    }
+
+    /**
+     * Cambia la contraseña del usuario activo.
+     *
+     * 1. Si hay sesión en la nube (JWT), valida y actualiza contra
+     *    `POST /api/v1/auth/change-password` (Bcrypt en el backend).
+     * 2. Si el backend no está disponible, valida contra el hash local de Room
+     *    para conservar el modo offline-first.
+     * 3. Mantiene sincronizado el hash local tras un cambio exitoso en la nube.
+     */
+    fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        onResult: (success: Boolean, message: String) -> Unit
+    ) {
+        viewModelScope.launch {
+            val email = SessionManager.getUserEmail(appContext).orEmpty().trim()
+            if (email.isBlank()) {
+                onResult(false, "No hay una sesión activa.")
+                return@launch
+            }
+
+            val token = SessionManager.getSessionToken(appContext)
+            var cloudUnavailable: String? = null
+            if (SessionManager.hasCloudJwt(appContext) && !token.isNullOrBlank()) {
+                try {
+                    ChefsitoCloudApiService.changePassword(
+                        baseUrl = SessionManager.getApiBaseUrl(appContext),
+                        jwtToken = token,
+                        currentPassword = currentPassword,
+                        newPassword = newPassword
+                    )
+                    userDao.updatePasswordHash(email, PasswordHasher.sha256(newPassword))
+                    onResult(true, "Tu contraseña se cambió correctamente.")
+                    return@launch
+                } catch (e: Exception) {
+                    val detail = e.message.orEmpty()
+                    if (detail.contains("actual", ignoreCase = true) ||
+                        detail.contains("diferente", ignoreCase = true)
+                    ) {
+                        onResult(false, detail.ifBlank { "La contraseña actual no es correcta." })
+                        return@launch
+                    }
+                    cloudUnavailable = detail
+                }
+            }
+
+            val localUser = userDao.getUserByEmail(email)
+            if (localUser == null) {
+                onResult(false, "No se encontró la cuenta local. Inicia sesión de nuevo.")
+                return@launch
+            }
+            if (localUser.passwordHash != PasswordHasher.sha256(currentPassword)) {
+                onResult(false, "La contraseña actual no es correcta.")
+                return@launch
+            }
+
+            userDao.updatePasswordHash(email, PasswordHasher.sha256(newPassword))
+            onResult(
+                true,
+                if (cloudUnavailable.isNullOrBlank()) {
+                    "Tu contraseña se cambió correctamente."
+                } else {
+                    "Contraseña actualizada en el dispositivo. El servidor no respondió: $cloudUnavailable"
+                }
+            )
         }
     }
 

@@ -1,0 +1,39 @@
+Chefsito v1.0.1 (versionCode 2) - Instalacion en emulador
+Dispositivo: emulator-5554 (Pixel_8, Android 17)
+Fecha: 2026-12-02 08:55:22 -06:00
+
+=== adb uninstall (elimina version previa con firma distinta) ===
+Success
+
+=== adb install app-release.apk ===
+Performing Streamed Install
+Success
+
+=== am start -W ===
+Starting: Intent { cmp=com.upchiapas.chefsito/com.example.chefsito.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.upchiapas.chefsito/com.example.chefsito.MainActivity
+TotalTime: 14429
+WaitTime: 14443
+Complete
+
+=== Proceso activo (pidof) ===
+4733
+
+=== Ventana con foco ===
+mCurrentFocus=Window{a6fd7e5 u0 Application Not Responding: com.android.systemui}
+mFocusedApp=ActivityRecord{242815028 u0 com.upchiapas.chefsito/com.example.chefsito.MainActivity t32}
+
+=== Version instalada ===
+versionCode=2 minSdk=24 targetSdk=35
+versionName=1.0.1
+
+=== logcat crash (vacio = sin cierres) ===
+(sin registros de crash)
+
+=== Excepciones de la app en logcat principal ===
+(sin excepciones)
+
+=== Captura de pantalla ===
+08-app-ejecutando.png (screencap del emulador)

@@ -18,6 +18,7 @@ import androidx.navigation.NavHostController
 import com.example.chefsito.ui.components.AuthLogoWebView
 import com.example.chefsito.ui.components.ChefsitoLoading
 import com.example.chefsito.ui.components.ChefsitoProgressBar
+import com.upchiapas.chefsito.BuildConfig
 import com.example.chefsito.ui.navigation.Routes
 import com.example.chefsito.ui.theme.*
 import com.example.chefsito.utils.SessionManager
@@ -147,6 +148,17 @@ fun SplashScreen(
                 assetName = "logo_card.html"
             )
         }
+
+        // Versión de la app mostrada en la parte inferior durante la carga
+        Text(
+            text = "v${BuildConfig.VERSION_NAME}",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = TintaComic.copy(alpha = 0.55f),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp)
+        )
     }
 }
 

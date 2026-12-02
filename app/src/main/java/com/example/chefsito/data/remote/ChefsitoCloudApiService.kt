@@ -214,6 +214,30 @@ object ChefsitoCloudApiService {
         obj.optBoolean("is_favorite", false)
     }
 
+    /**
+     * Cambia la contraseña del usuario autenticado en el backend AWS.
+     * Lanza `IOException` con el detalle devuelto por la API cuando la
+     * contraseña actual no es válida.
+     */
+    suspend fun changePassword(
+        baseUrl: String,
+        jwtToken: String,
+        currentPassword: String,
+        newPassword: String
+    ): String = withContext(Dispatchers.IO) {
+        val payload = JSONObject().apply {
+            put("current_password", currentPassword)
+            put("new_password", newPassword)
+        }
+        val response = requestJson(
+            url = "$baseUrl/api/v1/auth/change-password",
+            method = "POST",
+            body = payload.toString(),
+            jwtToken = jwtToken
+        )
+        response.optString("detail", "Contraseña actualizada correctamente")
+    }
+
     private fun parseAuthResult(root: JSONObject): CloudAuthResult {
         val token = root.optString("access_token")
         val userObj = root.getJSONObject("user")

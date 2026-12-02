@@ -1,0 +1,22 @@
+Chefsito v1.0.1 (versionCode 2) - Build release
+Comando: .\gradlew.bat clean testDebugUnitTest assembleRelease bundleRelease
+Fecha: 2026-12-02 08:54:33 -06:00
+Equipo: LAPTOP-R6JQR3OV
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Ernesto Montes Garcia, OU=Ingenieria en Software, O=UPChiapas, L=Suchiapa, ST=Chiapas, C=MX
+Signer #1 certificate SHA-256 digest: 1d501b42159c6697b9d11425404470c16e5ccee6ea87055af6edb0baa071edcf
+Signer #1 certificate SHA-1 digest: 0a905f1bfbaf6c4f33fb88eb6dd9501e3b9b69b3
+Signer #1 certificate MD5 digest: 85dec32dc5ca51ba95ebadb8b6af1f6b
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+Signer #1 public key SHA-256 digest: 476dbfac7cdec6acd7919e911d27ebe7f4f83154f0a8631ab25bba22355d6009
+Signer #1 public key SHA-1 digest: c524ce4c21007dfde158b965ceffe2604c95ccab
+Signer #1 public key MD5 digest: de748d3ab441421729a5e6c86d8ef1ce

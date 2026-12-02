@@ -1,0 +1,114 @@
+Chefsito v1.0.1 (versionCode 2) - Build release
+Comando: .\gradlew.bat clean testDebugUnitTest assembleRelease bundleRelease
+Fecha: 2026-12-02 08:54:33 -06:00
+Equipo: LAPTOP-R6JQR3OV
+
+Calculating task graph as configuration cache cannot be reused because file 'app\build.gradle.kts' has changed.
+
+> Configure project :app
+WARNING: The option setting 'android.r8.gradual.support=true' is experimental.
+The current default is 'false'.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:clean
+> Task :app:generateDebugResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:mapDebugSourceSetPaths
+> Task :app:generateReleaseBuildConfig
+> Task :app:javaPreCompileDebugUnitTest
+> Task :app:generateDebugBuildConfig
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugNavigationResources
+> Task :app:generateReleaseResources
+> Task :app:processReleaseNavigationResources
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:compileDebugNavigationResources
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources
+> Task :app:javaPreCompileRelease
+> Task :app:javaPreCompileDebug
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:packageDebugResources
+> Task :app:packageReleaseResources
+> Task :app:checkDebugAarMetadata
+> Task :app:checkReleaseAarMetadata
+> Task :app:mergeReleaseArtProfile
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:mergeReleaseAssets
+> Task :app:parseDebugLocalResources
+> Task :app:parseReleaseLocalResources
+> Task :app:mergeReleaseNativeLibs
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:parseReleaseIntegrityConfig UP-TO-DATE
+> Task :app:compressReleaseAssets
+> Task :app:generateReleaseRFile
+> Task :app:generateDebugRFile
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:collectReleaseDependencies
+> Task :app:configureReleaseDependencies
+> Task :app:processReleaseMainManifest
+> Task :app:processDebugMainManifest
+> Task :app:sdkReleaseDependencyData
+> Task :app:processDebugManifest
+> Task :app:processReleaseManifest
+> Task :app:processDebugManifestForPackage
+> Task :app:processReleaseManifestForPackage
+> Task :app:mergeDebugResources
+> Task :app:mergeReleaseResources
+> Task :app:processDebugResources
+> Task :app:processReleaseResources
+> Task :app:kspDebugKotlin
+> Task :app:kspReleaseKotlin
+> Task :app:compileDebugKotlin
+> Task :app:compileReleaseKotlin
+> Task :app:processDebugJavaRes
+> Task :app:processReleaseJavaRes
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:kspDebugUnitTestKotlin
+> Task :app:mergeReleaseJavaResource
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+> Task :app:testDebugUnitTest
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:buildReleasePreBundle
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:assembleRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:bundleRelease
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect
+
+BUILD SUCCESSFUL in 3m 20s
+86 actionable tasks: 83 executed, 3 up-to-date
+Configuration cache entry stored.

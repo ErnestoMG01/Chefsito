@@ -49,6 +49,7 @@ import com.example.chefsito.ChefsitoApplication
 import com.example.chefsito.ui.components.AuthLogoWebView
 
 import com.example.chefsito.ui.theme.*
+import com.upchiapas.chefsito.BuildConfig
 import com.example.chefsito.ui.viewmodel.AuthViewModel
 import com.example.chefsito.ui.viewmodel.AuthViewModelFactory
 import com.example.chefsito.utils.SessionManager
@@ -204,6 +205,23 @@ fun AuthScreen(
                     fontWeight = FontWeight.SemiBold,
                     color = TintaComic.copy(alpha = 0.85f)
                 )
+
+                // Versión de la app mostrada abajo del logo
+                Box(
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .border(1.5.dp, TintaComic, RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(BlancoPuro)
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "v${BuildConfig.VERSION_NAME}",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TintaComic
+                    )
+                }
             }
         }
 

@@ -23,8 +23,8 @@ android {
         applicationId = "com.upchiapas.chefsito"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -61,7 +61,9 @@ android {
             }
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // Se excluye kotlin.**/kotlinx.** del reempaquetado: R8 movía clases
+                // package-private de kotlin.sequences y causaba IllegalAccessError.
+                packageScope = setOf("androidx.**")
             }
         }
     }

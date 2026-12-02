@@ -4,6 +4,10 @@
 # For more details, see
 #   https://d.android.com/r/tools/r8/keep-rules
 
+# Protege las secuencias de la stdlib de Kotlin. R8 las usaba como superclase
+# de clases reempaquetadas y provocaba IllegalAccessError en release.
+-keep class kotlin.sequences.** { *; }
+
 # If your project uses WebView with JS, uncomment the following
 # and specify the fully qualified class name to the JavaScript interface
 # class:
