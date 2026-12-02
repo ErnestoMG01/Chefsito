@@ -1,12 +1,21 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
 
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        keystorePropertiesFile.inputStream().use { load(it) }
+    }
+}
+
 android {
     namespace = "com.upchiapas.chefsito"
-    compileSdk{
+    compileSdk {
         version = release(37)
     }
 
@@ -15,13 +24,41 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        val storePath = keystoreProperties.getProperty("storeFile")
+            ?: System.getenv("CHEF_KEYSTORE_FILE")
+        val storePass = keystoreProperties.getProperty("storePassword")
+            ?: System.getenv("CHEF_KEYSTORE_PASSWORD")
+        val alias = keystoreProperties.getProperty("keyAlias")
+            ?: System.getenv("CHEF_KEY_ALIAS")
+        val keyPass = keystoreProperties.getProperty("keyPassword")
+            ?: System.getenv("CHEF_KEY_PASSWORD")
+
+        if (!storePath.isNullOrBlank() &&
+            !storePass.isNullOrBlank() &&
+            !alias.isNullOrBlank() &&
+            !keyPass.isNullOrBlank() &&
+            rootProject.file(storePath).exists()
+        ) {
+            create("release") {
+                storeFile = rootProject.file(storePath)
+                storePassword = storePass
+                keyAlias = alias
+                keyPassword = keyPass
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { releaseSigning ->
+                signingConfig = releaseSigning
+            }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

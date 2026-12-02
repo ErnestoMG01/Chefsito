@@ -270,3 +270,5 @@ Aplicación Android `com.example.chefsito` 100% local (sin IA) con:
   - Eliminación de contraseñas y llaves embebidas en `backend/app/database.py`, `backend/app/security.py`, `backend/.env.example`, `docker-compose.yml`, `AWS_DEPLOYMENT_GUIDE.md` y `ChefsitoCloudApiService.kt` (ahora autentica creación de recetas con JWT de sesión o `X-Admin-Key`).
   - Fortalecimiento de `.gitignore` y actualización integral de `README.md`.
 - [x] Integración final en `feat/develop` y creación del tag anotado **`v1.0.0`**.
+- [x] Configuración de empaquetado y firma digital release (`app/build.gradle.kts` con `signingConfigs` vía `keystore.properties`, `versionName = "1.0.0"`, `versionCode = 1`, `keystore.properties.example`, KeyStore `app/chefsito-release.jks` protegido por `.gitignore`).
+- [x] Compilación y verificación criptográfica de `app-release.apk` (`apksigner`) y `app-release.aab` (`jarsigner`), pruebas unitarias `ChefsitoDomainTest` + `ExampleUnitTest` (6/6 aprobadas), suite backend (`6/6` checks) e instalación y ejecución verificada en dispositivo físico (`M76DPR8PWC4P9PYT`, `25078RA3EL`).
