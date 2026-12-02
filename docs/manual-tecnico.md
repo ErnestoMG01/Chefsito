@@ -336,7 +336,7 @@ Convenciones: paquete de código `com.example.chefsito`, `namespace`/`applicatio
 | Rama de entrega | `main` (rama por defecto) |
 | Rama de integración | `feat/243873` (fusionada en `main`) |
 | Etiqueta | `v1.0.1` (tag anotado) |
-| Commit de la versión | `{{COMMIT_V101}}` |
+| Commit de la versión | `6992adb42bf418375d4fb8f100b6ff800cdf93d6` |
 | Estrategia | Ramas `feat/243873` y `feat/253414` integradas; `main` como versión final |
 | Catálogo de dependencias | `gradle/libs.versions.toml` |
 | Convención de commits | `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `merge:` |
