@@ -16,6 +16,12 @@ instalación y operación de la versión `v1.0.1` (`versionCode 2`).
 | `07-compilacion/07-instalacion-adb.txt` | Instalación en el emulador, arranque, versión instalada y ausencia de crashes. |
 | `07-compilacion/08-app-ejecutando.png` | Captura de la app en ejecución mostrando `v1.0.1` en la pantalla de autenticación. |
 
+## 08 — Seguridad y backend
+
+| Archivo | Contenido |
+|---|---|
+| `08-seguridad/02-backend-health.txt` | Registro de la verificación de la API en AWS (`/health`, `/docs`, catálogo y autenticación). |
+
 ## 09 — Operación
 
 | Archivo | Contenido |

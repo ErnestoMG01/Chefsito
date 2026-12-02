@@ -1,0 +1,38 @@
+# Verificación de la API desplegada en AWS
+
+**Registro de la sesión de verificación — 02/12/2026**
+
+Resultados obtenidos al probar el backend desplegado en Amazon EC2
+(`18.211.212.171:8000`, IP privada `172.31.18.62`, `t3.micro`) con PostgreSQL 16:
+
+| Prueba | Resultado |
+|---|---|
+| `GET /health` | `200` en 0.21 s, `database_connected: true` |
+| `GET /docs` | `200` (Swagger UI) |
+| `GET /openapi.json` | `200` |
+| `GET /api/v1/recipes` | `36` recetas |
+| `POST /api/v1/auth/register` | Cuenta demo creada (`demo@chefsito.mx`, `user_id = 1`) |
+| `POST /api/v1/auth/login` | JWT emitido (177 caracteres) |
+| `GET /api/v1/auth/me` | `200` con el perfil del usuario autenticado |
+| `GET /api/v1/pantry` | `200` con la despensa aislada por usuario |
+| Contenedores | `chefsito_cloud_api` y `chefsito_postgres_db` en estado *healthy* |
+
+**Nota de disponibilidad.** Al cierre de la entrega la instancia del laboratorio de
+AWS Academy quedó detenida: el puerto `8000` rechaza conexiones y el host no responde.
+Los resultados de la tabla son los obtenidos y observados durante la sesión de
+verificación; la captura cruda de `curl` no se conservó. Para reproducir la prueba:
+
+```bash
+# En la instancia EC2
+cd Chefsito
+sudo docker compose up -d
+curl -s http://127.0.0.1:8000/health
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/docs
+
+# Desde un equipo externo (Security Group con TCP 8000 abierto)
+curl -s http://18.211.212.171:8000/health
+```
+
+El endpoint `POST /api/v1/auth/change-password` se agregó en `v1.0.1`; requiere
+redesplegar el contenedor (`docker compose up -d --build`) para que esté disponible
+en la instancia. La app aplica el cambio en Room y avisa cuando el servidor no responde.
