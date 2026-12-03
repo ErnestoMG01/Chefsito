@@ -176,7 +176,7 @@ fun PlanScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Catálogo Dinámico en la Nube AWS (Sincronización + Nuevas Recetas)
+        // Catálogo dinámico de recetas (sincronización + nuevas recetas)
         Card(
             modifier = Modifier
                 .fillMaxWidth()
@@ -198,7 +198,7 @@ fun PlanScreen(
                             color = TintaComic
                         )
                         Text(
-                            text = "Sincroniza con AWS RDS o agrega nuevas recetas actualizadas",
+                            text = "Sincroniza el catálogo o agrega nuevas recetas actualizadas",
                             fontSize = 11.sp,
                             color = TintaComic.copy(alpha = 0.6f)
                         )
@@ -228,7 +228,7 @@ fun PlanScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (recipeUiState.isSyncingCatalog) "Sincronizando..." else "Actualizar de AWS",
+                            text = if (recipeUiState.isSyncingCatalog) "Sincronizando..." else "Actualizar",
                             color = TintaComic,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
@@ -587,7 +587,7 @@ private fun AddDynamicRecipeDialog(
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = VerdeFresco)
             ) {
-                Text("Guardar en AWS + App", color = BlancoPuro, fontWeight = FontWeight.Bold)
+                Text("Guardar en servidor + App", color = BlancoPuro, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {

@@ -20,7 +20,7 @@ def utc_now():
 
 class User(Base):
     """
-    Usuario registrado en la base de datos central (AWS RDS).
+    Usuario registrado en la base de datos central (PostgreSQL).
     Soporta múltiples sesiones y dispositivos simultáneos.
     """
     __tablename__ = "users"
@@ -47,7 +47,7 @@ class User(Base):
 
 class Recipe(Base):
     """
-    Catálogo centralizado y dinámico de recetas en AWS RDS.
+    Catálogo centralizado y dinámico de recetas en PostgreSQL.
     Conserva el formato `"Cantidad + Nombre|CostoEstimado"` en `ingredients`
     para compatibilidad directa con el motor de costos de la app Android,
     además de metadatos de origen (`source`, `external_id`, `image_url`, `updated_at`)

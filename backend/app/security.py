@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from .database import get_db
 from .models import User
 
-# Credenciales inyectadas exclusivamente desde variables de entorno (.env en servidor AWS).
+# Credenciales inyectadas exclusivamente desde variables de entorno (.env en servidor).
 # En ausencia de variable (solo desarrollo local efímero), se genera una clave aleatoria en memoria.
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY") or secrets.token_urlsafe(48)
 JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
@@ -23,7 +23,7 @@ ADMIN_API_KEY = os.getenv("ADMIN_API_KEY", "")
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
-# Control de Rate Limiting en memoria por IP para proteger endpoints de Login/Registro en AWS
+# Control de Rate Limiting en memoria por IP para proteger endpoints de Login/Registro en el servidor
 _rate_limit_buckets: dict[str, list[float]] = defaultdict(list)
 RATE_LIMIT_WINDOW_SEC = 60
 RATE_LIMIT_MAX_ATTEMPTS = 25

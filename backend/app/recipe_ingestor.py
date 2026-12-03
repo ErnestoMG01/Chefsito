@@ -1,5 +1,5 @@
 """
-Servicio de Catálogo Base e Ingesta Dinámica de Recetas para Chefsito en AWS.
+Servicio de Catálogo Base e Ingesta Dinámica de Recetas para Chefsito en el servidor.
 
 Resuelve el requerimiento de no quedarse únicamente con las 24 recetas precargadas:
 1. Semilla Inicial (24 recetas mexicanas base idénticas a RecipeSeed.kt).
@@ -205,7 +205,7 @@ def build_recipe_dict(
 def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
     """
     Devuelve las 24 recetas originales del proyecto Android + 12 recetas mexicanas
-    nuevas exclusivas del catálogo en la nube de AWS (total: 36 recetas listas al iniciar).
+    nuevas exclusivas del catálogo en la nube del servidor (total: 36 recetas listas al iniciar).
     """
     return [
         # ==================== 8 DESAYUNOS BASE ====================
@@ -827,16 +827,16 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
                 "Corona con cebolla picada, 3 cucharadas de crema y 80 g de queso fresco.",
             ],
         ),
-        # ==================== +12 RECETAS DINÁMICAS DE LA NUBE AWS ====================
+        # ==================== +12 RECETAS DINÁMICAS DEL CATÁLOGO ====================
         build_recipe_dict(
-            external_id="aws-cloud-25",
+            external_id="catalog-cloud-25",
             title="Huevos con chorizo y tortillas recién hechas",
-            description="Huevos revueltos con chorizo bien doradito, acompañados de frijoles refritos y tortillas de maíz calientes. Receta actualizada desde el servidor AWS.",
+            description="Huevos revueltos con chorizo bien doradito, acompañados de frijoles refritos y tortillas de maíz calientes. Receta actualizada desde el servidor.",
             minutes=18,
             difficulty="Fácil",
             meal_type="Desayuno",
             day_of_week="Martes",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "3 piezas de huevo",
                 "80 g de chorizo",
@@ -853,14 +853,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-26",
+            external_id="catalog-cloud-26",
             title="Chilaquiles verdes con huevo estrellado",
             description="Totopos bañados en salsa verde asada de tomate y cilantro, coronados con un huevo estrellado de yema suave, crema y queso fresco.",
             minutes=25,
             difficulty="Fácil",
             meal_type="Desayuno",
             day_of_week="Miércoles",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "120 g de totopos",
                 "5 piezas de tomate verde",
@@ -880,14 +880,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-27",
+            external_id="catalog-cloud-27",
             title="Nopales con huevo en salsa roja casera",
             description="Guisado tradicional mexicano de nopales tiernos con huevo revuelto bañados en salsa de jitomate y chile serrano. Económico y muy nutritivo.",
             minutes=22,
             difficulty="Fácil",
             meal_type="Desayuno",
             day_of_week="Jueves",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "3 piezas de nopales",
                 "3 piezas de huevo",
@@ -906,14 +906,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-28",
+            external_id="catalog-cloud-28",
             title="Tinga de pollo con tostadas y crema",
             description="Pollo deshebrado guisado con mucha cebolla fileteada y salsa de jitomate con un toque ahumado, servido sobre tostadas con crema y queso.",
             minutes=35,
             difficulty="Media",
             meal_type="Comida",
             day_of_week="Lunes",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "250 g de pollo deshebrado",
                 "4 piezas de jitomate",
@@ -932,14 +932,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-29",
+            external_id="catalog-cloud-29",
             title="Sopa de tortilla azteca con aguacate y queso",
             description="Caldillo de jitomate asado servido con tiras de tortilla dorada, cubos de queso panela, aguacate y crema.",
             minutes=30,
             difficulty="Fácil",
             meal_type="Comida",
             day_of_week="Miércoles",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "5 piezas de tortilla de maíz",
                 "4 piezas de jitomate",
@@ -959,14 +959,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-30",
+            external_id="catalog-cloud-30",
             title="Papas con chorizo y arroz rojo",
             description="Cubos de papa suave salteados con chorizo bien dorado, servidos con arroz y tortillas de maíz. Rendidor y muy económico.",
             minutes=30,
             difficulty="Fácil",
             meal_type="Comida",
             day_of_week="Viernes",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "3 piezas de papa",
                 "120 g de chorizo",
@@ -983,14 +983,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-31",
+            external_id="catalog-cloud-31",
             title="Fajitas de pollo con cebolla, chile y arroz",
             description="Tiras de pechuga de pollo marinadas con limón y salteadas con cebolla y chile jalapeño, acompañadas de arroz.",
             minutes=28,
             difficulty="Fácil",
             meal_type="Comida",
             day_of_week="Sábado",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "250 g de pollo",
                 "1/2 pieza de cebolla",
@@ -1009,14 +1009,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-32",
+            external_id="catalog-cloud-32",
             title="Croquetas de atún con papa y ensalada fresca",
             description="Tortitas doradas de atún con puré de papa y huevo, acompañadas de lechuga fresca, jitomate y aguacate.",
             minutes=25,
             difficulty="Fácil",
             meal_type="Comida",
             day_of_week="Domingo",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "1 lata de atún",
                 "2 piezas de papa",
@@ -1035,14 +1035,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-33",
+            external_id="catalog-cloud-33",
             title="Gringas caseras de bistec y quesillo",
             description="Tortillas de harina rellenas de bistec finamente picado y abundante quesillo fundido con cebolla y cilantro.",
             minutes=20,
             difficulty="Fácil",
             meal_type="Cena",
             day_of_week="Martes",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "4 piezas de tortilla de harina",
                 "180 g de bistec",
@@ -1059,14 +1059,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-34",
+            external_id="catalog-cloud-34",
             title="Huarache casero de nopal con frijol y queso panela",
             description="Pencas de nopal asadas al comal cubiertas con frijoles refritos, queso panela asado, pico de gallo y aguacate. Cena ligera y saludable.",
             minutes=18,
             difficulty="Fácil",
             meal_type="Cena",
             day_of_week="Miércoles",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "2 piezas de nopales",
                 "1/2 taza de frijoles refritos",
@@ -1084,14 +1084,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-35",
+            external_id="catalog-cloud-35",
             title="Enchiladas rojas sencillas de queso fresco",
             description="Tortillas pasadas por salsa roja de jitomate y rellenas de queso fresco con cebolla, listas en menos de 20 minutos para la cena.",
             minutes=20,
             difficulty="Fácil",
             meal_type="Cena",
             day_of_week="Viernes",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "4 piezas de tortilla de maíz",
                 "3 piezas de jitomate",
@@ -1108,14 +1108,14 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
             ],
         ),
         build_recipe_dict(
-            external_id="aws-cloud-36",
+            external_id="catalog-cloud-36",
             title="Avena nocturna tibia con manzana o plátano y leche",
             description="Tazón reconfortante de avena con leche tibia, canela y miel para una cena rápida, económica y digestiva.",
             minutes=12,
             difficulty="Fácil",
             meal_type="Cena",
             day_of_week="Domingo",
-            source="AWS_CLOUD_CATALOG",
+            source="CLOUD_CATALOG",
             ingredients=[
                 "1 taza de avena",
                 "1 taza de leche",
@@ -1134,7 +1134,7 @@ def get_base_and_expanded_recipes() -> List[Dict[str, Any]]:
 
 def seed_initial_catalog(db: Session) -> Tuple[int, int]:
     """
-    Siembra o actualiza las 36 recetas del catálogo base + nube en RDS PostgreSQL
+    Siembra o actualiza las 36 recetas del catálogo base + nube en PostgreSQL
     sin duplicar registros existentes (usando external_id o title).
     """
     catalog = get_base_and_expanded_recipes()
@@ -1183,7 +1183,7 @@ async def sync_external_recipes_into_db(db: Session, max_to_import: int = 10) ->
     """
     Consulta proveedores externos reales (TheMealDB área Mexican + DummyJSON Recipes),
     normaliza sus ingredientes al formato de costos de Chefsito ("Ingrediente|CostoMXN"),
-    les asigna tiempo de comida y día de la semana, y los guarda en PostgreSQL (AWS RDS).
+    les asigna tiempo de comida y día de la semana, y los guarda en PostgreSQL.
     """
     imported = 0
     updated = 0

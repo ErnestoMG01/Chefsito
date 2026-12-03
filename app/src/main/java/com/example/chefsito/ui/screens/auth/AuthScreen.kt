@@ -129,7 +129,7 @@ fun AuthScreen(
     )
     val uiState by viewModel.uiState.collectAsState()
 
-    // Cuando el backend AWS o Room confirma el login/registro, aseguramos la sesión y navegamos.
+    // Cuando el backend o Room confirma el login/registro, aseguramos la sesión y navegamos.
     LaunchedEffect(uiState.authenticatedUser) {
         val user = uiState.authenticatedUser ?: return@LaunchedEffect
         val existingToken = SessionManager.getSessionToken(context)

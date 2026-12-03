@@ -83,7 +83,7 @@ class RecipeViewModel(
         viewModelScope.launch { recipeRepository.deleteRecipe(recipe) }
     }
 
-    /** Alterna el corazón de una receta para el usuario activo y la sincroniza con AWS RDS. */
+    /** Alterna el corazón de una receta para el usuario activo y la sincroniza con el servidor. */
     fun toggleFavorite(recipeId: Long) {
         viewModelScope.launch {
             recipeRepository.toggleFavoriteForCurrentUser(recipeId)
@@ -91,7 +91,7 @@ class RecipeViewModel(
     }
 
     /**
-     * Sincroniza el catálogo con el servidor AWS RDS e importa nuevas recetas actualizadas
+     * Sincroniza el catálogo con el servidor e importa nuevas recetas actualizadas
      * para que la aplicación siempre tenga más variedad que las 24 precargadas.
      */
     fun syncDynamicRecipesFromCloud(fetchNewExternal: Boolean = true) {
@@ -103,17 +103,17 @@ class RecipeViewModel(
 
             val result = recipeRepository.syncWithCloudCatalog(fetchNewExternal = fetchNewExternal)
             result.onSuccess { totalCount ->
-                _message.value = "Catálogo sincronizado con AWS: $totalCount recetas disponibles"
+                _message.value = "Catálogo sincronizado: $totalCount recetas disponibles"
             }.onFailure { err ->
                 val count = recipeRepository.getRecipeCount()
-                _message.value = "Modo local activo ($count recetas). Configura la IP de tu servidor AWS EC2 en Mi Perfil para sincronizar en vivo (${err.message ?: "sin conexión"})."
+                _message.value = "Modo local activo ($count recetas). Configura la URL de tu servidor en Mi Perfil para sincronizar en vivo (${err.message ?: "sin conexión"})."
             }
             _isSyncingCatalog.value = false
         }
     }
 
     /**
-     * Permite crear y publicar una nueva receta dinámica en la base de datos (Room + AWS RDS).
+     * Permite crear y publicar una nueva receta dinámica en la base de datos (Room + servidor).
      */
     fun createNewDynamicRecipe(
         title: String,

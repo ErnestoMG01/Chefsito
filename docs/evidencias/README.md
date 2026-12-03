@@ -1,7 +1,7 @@
-# Evidencias de la entrega — Chefsito v1.0.1
+# Evidencias de la entrega — Chefsito v1.0.2
 
 Este directorio contiene las salidas reales obtenidas durante la compilación, firma,
-instalación y operación de la versión `v1.0.1` (`versionCode 2`).
+instalación y operación de la versión `v1.0.2` (`versionCode 3`).
 
 ## 07 — Compilación, firma e instalación
 
@@ -13,24 +13,22 @@ instalación y operación de la versión `v1.0.1` (`versionCode 2`).
 | `07-compilacion/04-apksigner-verify.txt` | Verificación del APK con `apksigner` (esquema v2, un firmante). |
 | `07-compilacion/05-jarsigner-verify.txt` | Verificación del AAB con `jarsigner` (SHA256withRSA, 2048 bits). |
 | `07-compilacion/06-sha256.txt` | Hashes SHA-256 y tamaños de APK y AAB. |
-| `07-compilacion/07-instalacion-adb.txt` | Instalación en el emulador, arranque, versión instalada y ausencia de crashes. |
-| `07-compilacion/08-app-ejecutando.png` | Captura de la app en ejecución mostrando `v1.0.1` en la pantalla de autenticación. |
+| `07-compilacion/07-instalacion-adb.txt` | Instalación, arranque, versión instalada y ausencia de cierres. |
+| `07-compilacion/08-app-ejecutando.png` | Captura de la app en ejecución mostrando la versión instalada. |
 
-## 08 — Seguridad y backend
+## 08 — Verificación del backend
 
 | Archivo | Contenido |
 |---|---|
-| `08-seguridad/02-backend-health.txt` | Registro de la verificación de la API en AWS (`/health`, `/docs`, catálogo y autenticación). |
+| `08-seguridad/02-backend-health.txt` | Registro de la verificación del backend local (`/health`, `/docs`, catálogo y autenticación). |
 
 ## 09 — Operación
 
 | Archivo | Contenido |
 |---|---|
 | `09-operacion/01-home.png` | Inicio con usuario registrado y recetas de la comunidad cargadas desde la API. |
-| `09-operacion/02-perfil.png` | Perfil con datos del usuario y sección de cambio de contraseña. |
-| `09-operacion/03-cambio-contrasena.png` | Confirmación real del cambio de contraseña (`ÉXITO`). |
-| `09-operacion/04-login-nueva-contrasena.png` | Inicio de sesión exitoso con la contraseña actualizada. |
-| `09-operacion/05-plan-generado.png` | Plan del día con 9 opciones (3 por tipo de comida) y desglose de costos. |
+| `09-operacion/02-perfil.png` | Perfil con datos del usuario y configuración del servidor de sincronización. |
+| `09-operacion/05-plan-generado.png` | Plan del día con alternativas por tipo de comida y desglose de costos. |
 
 ## Reproducción
 
@@ -50,6 +48,6 @@ adb install app\build\outputs\apk\release\app-release.apk
 adb shell am start -n com.upchiapas.chefsito/com.example.chefsito.MainActivity
 ```
 
-> La instalación se validó en el emulador `Pixel_8` (Android 17). En el teléfono físico
-> (`M76DPR8PWC4P9PYT`) MIUI requiere habilitar la opción **Instalar por USB** para
-> aceptar instalaciones por ADB.
+> La instalación se valida en un dispositivo Android compatible. En equipos con capas de
+> personalización restrictivas puede ser necesario habilitar la opción **Instalar por USB**
+> para aceptar instalaciones por ADB.

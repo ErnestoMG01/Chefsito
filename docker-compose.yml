@@ -1,14 +1,13 @@
 services:
-  # Base de datos PostgreSQL local o de respaldo en EC2
-  # En producción (AWS Lab) configura DATABASE_URL en tu archivo .env (ignorado por Git)
-  # apuntando al endpoint de Amazon RDS PostgreSQL.
+  # Base de datos PostgreSQL local para desarrollo y pruebas.
+  # Las credenciales se definen en el archivo .env local (ignorado por Git).
   db:
     image: postgres:16-alpine
     container_name: chefsito_postgres_db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-chefsito_admin}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_local_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Configura POSTGRES_PASSWORD en el archivo .env}
       POSTGRES_DB: ${POSTGRES_DB:-chefsito_db}
     ports:
       - "127.0.0.1:5432:5432"
@@ -31,7 +30,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-chefsito_admin}:${POSTGRES_PASSWORD:-changeme_local_dev}@db:5432/${POSTGRES_DB:-chefsito_db}}
+      DATABASE_URL: ${DATABASE_URL:?Configura DATABASE_URL en el archivo .env}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Configura JWT_SECRET_KEY en el archivo .env}
       ADMIN_API_KEY: ${ADMIN_API_KEY:-}
       AUTO_SEED_ON_STARTUP: "true"

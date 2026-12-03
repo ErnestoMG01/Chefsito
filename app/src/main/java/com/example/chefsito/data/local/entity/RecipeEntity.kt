@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * Receta del catálogo local y sincronizado desde la nube AWS de Chefsito.
+ * Receta del catálogo local y sincronizado desde el catálogo remoto de Chefsito.
  *
  * @property description Descripción general del platillo (pantalla de resumen).
  * @property mealType Tipo de comida: "Desayuno", "Comida" o "Cena".
@@ -13,7 +13,7 @@ import androidx.room.PrimaryKey
  * `"Nombre|CostoEstimado"`. El costo estimado se usa SOLO cuando el usuario no
  * tiene ese ingrediente en su despensa.
  * @property steps Instrucciones paso a paso separadas por saltos de línea.
- * @property source Origen de la receta (`SEED_MEXICANO`, `AWS_CLOUD_CATALOG`, `THEMEALDB_LIVE`, etc.).
+ * @property source Origen de la receta (`SEED_MEXICANO`, `CLOUD_CATALOG`, `THEMEALDB_LIVE`, etc.).
  * @property externalId Identificador único remoto para sincronización incremental sin duplicados.
  */
 @Entity(tableName = "recipes")

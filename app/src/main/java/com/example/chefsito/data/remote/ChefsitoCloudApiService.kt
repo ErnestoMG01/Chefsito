@@ -25,12 +25,12 @@ data class CloudSyncReport(
 )
 
 /**
- * Cliente HTTP nativo para comunicarse con el Backend de Chefsito desplegado en AWS (EC2 + RDS PostgreSQL).
+ * Cliente HTTP nativo para comunicarse con el backend de sincronización de Chefsito.
  *
  * Maneja:
  * 1. Registro y Login con JWT + Bcrypt (`/api/v1/auth/register`, `/api/v1/auth/login`).
  * 2. Descarga y sincronización incremental de recetas dinámicas (`/api/v1/recipes`).
- * 3. Ingesta en vivo desde proveedores externos hacia RDS (`/api/v1/recipes/sync-external`).
+ * 3. Ingesta en vivo desde proveedores externos hacia PostgreSQL (`/api/v1/recipes/sync-external`).
  * 4. Creación de nuevas recetas desde la app hacia la nube (`/api/v1/recipes`).
  * 5. Sincronización de despensa y favoritos aislados por usuario (`/api/v1/pantry`, `/api/v1/favorites`).
  */
@@ -215,7 +215,7 @@ object ChefsitoCloudApiService {
     }
 
     /**
-     * Cambia la contraseña del usuario autenticado en el backend AWS.
+     * Cambia la contraseña del usuario autenticado en el backend.
      * Lanza `IOException` con el detalle devuelto por la API cuando la
      * contraseña actual no es válida.
      */
@@ -264,7 +264,7 @@ object ChefsitoCloudApiService {
             dayOfWeek = obj.optString("day_of_week", ""),
             ingredients = obj.optString("ingredients", ""),
             steps = obj.optString("steps", ""),
-            source = obj.optString("source", "AWS_CLOUD_CATALOG"),
+            source = obj.optString("source", "CLOUD_CATALOG"),
             externalId = obj.optString("external_id", "")
         )
     }
@@ -292,7 +292,7 @@ object ChefsitoCloudApiService {
             connectTimeout = TIMEOUT_MS
             readTimeout = TIMEOUT_MS
             setRequestProperty("Accept", "application/json")
-            setRequestProperty("User-Agent", "Chefsito-Android-AWS/2.0")
+            setRequestProperty("User-Agent", "Chefsito-Android/2.0")
             if (!jwtToken.isNullOrBlank() && !jwtToken.startsWith("local-")) {
                 setRequestProperty("Authorization", "Bearer $jwtToken")
             }

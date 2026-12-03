@@ -3,7 +3,7 @@ package com.example.chefsito.data.local.entity
 import androidx.room.Entity
 
 /**
- * Tabla relacional de favoritos por usuario (soporte multiusuario local y sincronizado con AWS).
+ * Tabla relacional de favoritos por usuario (soporte multiusuario local y sincronizado con el servidor).
  */
 @Entity(
     tableName = "user_favorites",

@@ -41,7 +41,7 @@ from .security import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Crear las tablas en PostgreSQL (AWS RDS) o SQLite al iniciar
+    # Crear las tablas en PostgreSQL o SQLite al iniciar
     Base.metadata.create_all(bind=engine)
     if os.getenv("AUTO_SEED_ON_STARTUP", "true").lower() == "true":
         db = SessionLocal()
@@ -53,10 +53,10 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Chefsito Cloud API (AWS Deployment - Rama 243873)",
+    title="Chefsito API",
     description=(
-        "Backend multiusuario simultáneo para Chefsito Android con base de datos "
-        "PostgreSQL desplegada en AWS RDS, autenticación JWT + Bcrypt y motor "
+        "Backend multiusuario para Chefsito Android con base de datos "
+        "PostgreSQL, autenticación JWT + Bcrypt y motor "
         "dinámico de ingesta y actualización continua de recetas."
     ),
     version="2.0.0",
@@ -73,16 +73,16 @@ app.add_middleware(
 
 
 # ==============================================================================
-# 1. HEALTHCHECK Y ESTADO DEL SERVIDOR AWS
+# 1. HEALTHCHECK Y ESTADO DEL SERVIDOR
 # ==============================================================================
-@app.get("/health", tags=["AWS Health & Status"])
+@app.get("/health", tags=["Health & Status"])
 def health_check(db: Session = Depends(get_db)):
     recipe_count = db.query(Recipe).count()
     user_count = db.query(User).count()
     return {
         "status": "ok",
-        "service": "chefsito-aws-backend",
-        "branch": "feat/243873",
+        "service": "chefsito-backend",
+        "branch": "main",
         "database_connected": True,
         "total_recipes_in_catalog": recipe_count,
         "registered_users": user_count,
@@ -287,7 +287,7 @@ def create_or_update_dynamic_recipe(
     _: None = Depends(verify_admin_or_user),
 ):
     """
-    Permite agregar o actualizar nuevas recetas en caliente en la base de datos de AWS
+    Permite agregar o actualizar nuevas recetas en caliente en la base de datos del servidor
     sin necesidad de recompilar la app Android. Calcula automáticamente el costo
     estimado si no se especifica por ingrediente.
     """
@@ -409,7 +409,7 @@ async def trigger_external_recipe_ingestion(
     db: Session = Depends(get_db),
 ):
     """
-    Conecta el backend de AWS con fuentes externas de recetas (TheMealDB Mexican + DummyJSON),
+    Conecta el backend del servidor con fuentes externas de recetas (TheMealDB Mexican + DummyJSON),
     traduce ingredientes, calcula sus costos estimados en MXN y los persiste en PostgreSQL
     para que todos los usuarios de la app Android reciban nuevas recetas actualizadas.
     """

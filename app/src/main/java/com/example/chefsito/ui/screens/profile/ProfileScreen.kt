@@ -59,7 +59,7 @@ fun ProfileScreen(
     val savedName by viewModel.profileName.collectAsState()
     val savedEmail by viewModel.profileEmail.collectAsState()
     val savedPhone by viewModel.profilePhone.collectAsState()
-    val savedAwsUrl by viewModel.awsApiBaseUrl.collectAsState()
+    val savedServerUrl by viewModel.apiBaseUrl.collectAsState()
 
     val sessionName = remember { SessionManager.getUserName(context) ?: "" }
     val sessionEmail = remember { SessionManager.getUserEmail(context) ?: "" }
@@ -67,7 +67,7 @@ fun ProfileScreen(
     var name by remember { mutableStateOf(savedName.ifBlank { sessionName }) }
     var email by remember { mutableStateOf(savedEmail.ifBlank { sessionEmail }) }
     var phone by remember { mutableStateOf(savedPhone) }
-    var awsServerUrl by remember(savedAwsUrl) { mutableStateOf(savedAwsUrl) }
+    var serverUrl by remember(savedServerUrl) { mutableStateOf(savedServerUrl) }
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
@@ -445,21 +445,21 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
-                        text = "Servidor AWS Cloud (EC2 + RDS)",
+                        text = "Servidor de sincronización (opcional)",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = TintaComic
                     )
                     Text(
-                        text = "Endpoint del backend desplegado en tu laboratorio de AWS (ej. http://18.211.212.171:8000)",
+                        text = "Endpoint del backend local (ej. http://10.0.2.2:8000)",
                         fontSize = 11.sp,
                         color = TintaComic.copy(alpha = 0.6f)
                     )
 
                     OutlinedTextField(
-                        value = awsServerUrl,
-                        onValueChange = { awsServerUrl = it },
-                        label = { Text("URL BASE AWS API") },
+                        value = serverUrl,
+                        onValueChange = { serverUrl = it },
+                        label = { Text("URL BASE DEL BACKEND") },
                         leadingIcon = {
                             Icon(Icons.Default.Cloud, contentDescription = null, tint = TintaComic)
                         },
@@ -470,8 +470,8 @@ fun ProfileScreen(
 
                     Button(
                         onClick = {
-                            viewModel.updateAwsApiBaseUrl(awsServerUrl)
-                            statusMessage = "Servidor AWS configurado: ${SessionManager.getApiBaseUrl(context)}"
+                            viewModel.updateApiBaseUrl(serverUrl)
+                            statusMessage = "Servidor configurado: ${SessionManager.getApiBaseUrl(context)}"
                             messageType = MessageType.SUCCESS
                         },
                         modifier = Modifier
@@ -489,7 +489,7 @@ fun ProfileScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Guardar conexión AWS", color = TintaComic, fontWeight = FontWeight.Bold)
+                            Text("Guardar conexión", color = TintaComic, fontWeight = FontWeight.Bold)
                         }
                     }
 

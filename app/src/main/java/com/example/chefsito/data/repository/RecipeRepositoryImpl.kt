@@ -81,7 +81,7 @@ class RecipeRepositoryImpl(
             recipeDao.addUserFavorite(UserFavoriteEntity(userId = userId, recipeId = recipeId))
         }
 
-        // Sincronizar en segundo plano con AWS RDS si el usuario tiene token JWT
+        // Sincronizar en segundo plano con PostgreSQL si el usuario tiene token JWT
         if (appContext != null && SessionManager.hasCloudJwt(appContext)) {
             val baseUrl = SessionManager.getApiBaseUrl(appContext)
             val token = SessionManager.getSessionToken(appContext) ?: return
@@ -156,7 +156,7 @@ class RecipeRepositoryImpl(
         val cleanTitle = title.trim()
         require(cleanTitle.isNotBlank()) { "El título de la receta es obligatorio" }
 
-        // 1. Intentar publicar primero en el servidor AWS usando el JWT del usuario autenticado
+        // 1. Intentar publicar primero en el servidor usando el JWT del usuario autenticado
         if (appContext != null) {
             val baseUrl = SessionManager.getApiBaseUrl(appContext)
             val jwtToken = SessionManager.getSessionToken(appContext)
@@ -279,7 +279,7 @@ class RecipeRepositoryImpl(
         if (recipeDao.getRecipeCount() == 0) {
             recipeDao.insertRecipes(RecipeSeed.recipes)
         }
-        // Intentar sincronizar en segundo plano con el catálogo ampliado del servidor AWS
+        // Intentar sincronizar en segundo plano con el catálogo ampliado del servidor
         syncWithCloudCatalog(fetchNewExternal = false)
     }
 }

@@ -2,7 +2,7 @@ import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-# En AWS EC2 + RDS PostgreSQL (o Docker Compose) se inyecta DATABASE_URL por variable de entorno (.env).
+# En PostgreSQL (o Docker Compose) se inyecta DATABASE_URL por variable de entorno (.env).
 # Si no se define en desarrollo local, usa SQLite local sin requerir credenciales embebidas.
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
@@ -22,7 +22,7 @@ if DATABASE_URL.startswith("sqlite"):
         connect_args={"check_same_thread": False},
     )
 else:
-    # Configuración de Pool de Conexiones para concurrencia multiusuario en AWS RDS
+    # Configuración de Pool de Conexiones para concurrencia multiusuario en PostgreSQL
     engine = create_engine(
         DATABASE_URL,
         pool_size=POOL_SIZE,

@@ -14,11 +14,11 @@ interface RecipeRepository {
     suspend fun updateRecipe(recipe: RecipeEntity)
     suspend fun deleteRecipe(recipe: RecipeEntity)
 
-    /** Alterna el estado de favorito para el usuario activo (local + sincronización AWS). */
+    /** Alterna el estado de favorito para el usuario activo (local + sincronización servidor). */
     suspend fun toggleFavoriteForCurrentUser(recipeId: Long)
 
     /**
-     * Sincroniza el catálogo local de Room con la base de datos desplegada en AWS RDS
+     * Sincroniza el catálogo local de Room con la base de datos desplegada en PostgreSQL
      * y opcionalmente dispara la ingesta dinámica de nuevas recetas desde proveedores externos.
      *
      * @return Número total de recetas disponibles tras la sincronización.
@@ -26,7 +26,7 @@ interface RecipeRepository {
     suspend fun syncWithCloudCatalog(fetchNewExternal: Boolean = false): Result<Int>
 
     /**
-     * Crea una receta personalizada y la publica tanto en Room como en el servidor AWS
+     * Crea una receta personalizada y la publica tanto en Room como en el servidor
      * para que el catálogo siempre pueda recibir nuevas recetas actualizadas.
      */
     suspend fun createDynamicRecipe(
@@ -59,6 +59,6 @@ interface RecipeRepository {
         maxPerMeal: Int = 3
     ): List<RecipeCostBreakdown>
 
-    /** Carga el catálogo base si la tabla está vacía y sincroniza con AWS si está disponible. */
+    /** Carga el catálogo base si la tabla está vacía y sincroniza con el servidor si está disponible. */
     suspend fun seedIfEmpty()
 }

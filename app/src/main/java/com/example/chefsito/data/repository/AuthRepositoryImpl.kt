@@ -8,12 +8,12 @@ import com.example.chefsito.utils.PasswordHasher
 import com.example.chefsito.utils.SessionManager
 
 /**
- * Repositorio híbrido de Autenticación (Cloud AWS RDS + Respaldo Local Room).
+ * Repositorio híbrido de Autenticación (Cloud PostgreSQL + Respaldo Local Room).
  *
- * 1. Primero intenta registrar/autenticar contra el backend desplegado en AWS EC2 + RDS
+ * 1. Primero intenta registrar/autenticar contra el backend de sincronización
  *    (que utiliza Bcrypt con salt y devuelve un JWT para concurrencia multiusuario).
  * 2. Sincroniza el usuario en Room local y guarda el token JWT en `SessionManager`.
- * 3. Si el dispositivo está temporalmente sin conexión al servidor AWS, aplica fallback
+ * 3. Si el dispositivo está temporalmente sin conexión al servidor, aplica fallback
  *    transparente a Room local para no bloquear la experiencia.
  */
 class AuthRepositoryImpl(
@@ -35,7 +35,7 @@ class AuthRepositoryImpl(
             return Result.failure(Exception("La contraseña debe tener al menos 6 caracteres"))
         }
 
-        // 1. Intentar registro en el servidor AWS (PostgreSQL RDS)
+        // 1. Intentar registro en el servidor (PostgreSQL)
         if (appContext != null) {
             val baseUrl = SessionManager.getApiBaseUrl(appContext)
             val cloudAttempt = runCatching {
@@ -94,7 +94,7 @@ class AuthRepositoryImpl(
             return Result.failure(Exception("Ingresa tu correo y contraseña"))
         }
 
-        // 1. Intentar login contra el servidor AWS (PostgreSQL RDS + JWT)
+        // 1. Intentar login contra el servidor (PostgreSQL + JWT)
         if (appContext != null) {
             val baseUrl = SessionManager.getApiBaseUrl(appContext)
             val cloudAttempt = runCatching {

@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Sesión del usuario activo y configuración del servidor en AWS.
+ * Sesión del usuario activo y configuración del servidor de sincronización.
  *
- * Guarda el identificador, el JWT del backend en AWS y la URL base del servidor
+ * Guarda el identificador, el JWT del backend y la URL base del servidor
  * para que la app soporte múltiples usuarios simultáneos desde varios teléfonos
  * o sesiones sin mezclar despensas, presupuestos ni favoritos.
  */
@@ -22,14 +22,13 @@ object SessionManager {
     private const val KEY_TIMESTAMP = "session_timestamp_ms"
     private const val KEY_PROFILE_IMAGE = "session_profile_image_path"
     private const val KEY_FIRST_RUN = "is_first_run"
-    private const val KEY_API_BASE_URL = "aws_api_base_url"
+    private const val KEY_API_BASE_URL = "api_base_url"
 
     /**
      * Por defecto apunta al host local desde el emulador Android (`http://10.0.2.2:8000`).
-     * En el laboratorio de AWS se puede actualizar desde Perfil o BuildConfig a la IP/DNS
-     * pública de la instancia EC2 (ej. `http://54.xxx.xxx.xxx:8000` o `https://api.tu-dominio.com`).
+     * La URL puede actualizarse desde Perfil para apuntar a un backend local en la red.
      */
-    const val DEFAULT_AWS_BASE_URL = "http://18.211.212.171:8000"
+    const val DEFAULT_API_BASE_URL = "http://10.0.2.2:8000"
 
     private val _activeUserIdFlow = MutableStateFlow(0L)
     val activeUserIdFlow: StateFlow<Long> = _activeUserIdFlow.asStateFlow()
@@ -92,15 +91,15 @@ object SessionManager {
         prefs(context).edit().remove(KEY_PROFILE_IMAGE).apply()
     }
 
-    /** URL base del backend desplegado en AWS EC2. */
+    /** URL base del backend de sincronización. */
     fun getApiBaseUrl(context: Context): String {
         val saved = prefs(context).getString(KEY_API_BASE_URL, null)
-        return (saved?.takeIf { it.isNotBlank() } ?: DEFAULT_AWS_BASE_URL).trimEnd('/')
+        return (saved?.takeIf { it.isNotBlank() } ?: DEFAULT_API_BASE_URL).trimEnd('/')
     }
 
     fun saveApiBaseUrl(context: Context, url: String) {
         val clean = url.trim().trimEnd('/')
-        prefs(context).edit().putString(KEY_API_BASE_URL, clean.ifBlank { DEFAULT_AWS_BASE_URL }).apply()
+        prefs(context).edit().putString(KEY_API_BASE_URL, clean.ifBlank { DEFAULT_API_BASE_URL }).apply()
     }
 
     fun logout(context: Context) {

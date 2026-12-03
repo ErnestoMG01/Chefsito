@@ -39,7 +39,7 @@ class ChefsitoApplication : Application() {
         ChefsitoDatabase.getDatabase(this)
     }
 
-    // --- Repositories (Data Layer: Room + AWS Cloud Sync) ---
+    // --- Repositories (Data Layer: Room + sincronización con el servidor) ---
     val ingredientRepository: IngredientRepository by lazy {
         IngredientRepositoryImpl(database.ingredientDao(), this)
     }
@@ -112,7 +112,7 @@ class ChefsitoApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         SessionManager.init(this)
-        // Pre-carga el catálogo de recetas local y sincroniza con el servidor AWS RDS si está disponible.
+        // Pre-carga el catálogo de recetas local y sincroniza con el servidor PostgreSQL si está disponible.
         applicationScope.launch {
             recipeRepository.seedIfEmpty()
         }

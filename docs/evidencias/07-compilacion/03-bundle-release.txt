@@ -1,10 +1,16 @@
-Chefsito v1.0.1 (versionCode 2) - Build release
-Comando: .\gradlew.bat clean testDebugUnitTest bundleRelease
-Fecha: 2026-12-02 08:54:33 -06:00
+Chefsito v1.0.2 (versionCode 3) - Empaquetado y firma del AAB
+Comando: .\gradlew.bat bundleRelease
+Fecha: 2026-12-02 23:09:16 -06:00
 Equipo: LAPTOP-R6JQR3OV
 
+Tareas relevantes:
+Calculating task graph as configuration cache cannot be reused because JVM has changed.
 > Task :app:packageReleaseBundle
 > Task :app:signReleaseBundle
 > Task :app:bundleRelease
-BUILD SUCCESSFUL in 3m 20s
+BUILD SUCCESSFUL in 3m 27s
 86 actionable tasks: 83 executed, 3 up-to-date
+Configuration cache entry stored.
+
+Artefacto: app/build/outputs/bundle/release/app-release.aab
+Tamano: 5873317 bytes

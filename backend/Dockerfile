@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Instalar dependencias del sistema mínimas y crear usuario sin privilegios (Seguridad AWS)
+# Instalar dependencias del sistema mínimas y crear usuario sin privilegios (seguridad del servidor)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/* \
@@ -25,5 +25,5 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
-# 2 workers Uvicorn para manejar peticiones concurrentes de múltiples usuarios en EC2
+# 2 workers Uvicorn para manejar peticiones concurrentes de múltiples usuarios
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]

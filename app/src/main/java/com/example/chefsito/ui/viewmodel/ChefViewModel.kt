@@ -73,8 +73,8 @@ class ChefViewModel(
     private val _profilePhone = MutableStateFlow("")
     val profilePhone: StateFlow<String> = _profilePhone.asStateFlow()
 
-    private val _awsApiBaseUrl = MutableStateFlow(SessionManager.getApiBaseUrl(application))
-    val awsApiBaseUrl: StateFlow<String> = _awsApiBaseUrl.asStateFlow()
+    private val _apiBaseUrl = MutableStateFlow(SessionManager.getApiBaseUrl(application))
+    val apiBaseUrl: StateFlow<String> = _apiBaseUrl.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -98,7 +98,7 @@ class ChefViewModel(
                 ?.ifBlank { SessionManager.getUserEmail(appContext).orEmpty() }
                 .orEmpty()
             _profilePhone.value = prefs.getString("profile_phone", "").orEmpty()
-            _awsApiBaseUrl.value = SessionManager.getApiBaseUrl(appContext)
+            _apiBaseUrl.value = SessionManager.getApiBaseUrl(appContext)
         }
     }
 
@@ -135,9 +135,9 @@ class ChefViewModel(
         }
     }
 
-    fun updateAwsApiBaseUrl(newUrl: String) {
+    fun updateApiBaseUrl(newUrl: String) {
         SessionManager.saveApiBaseUrl(appContext, newUrl)
-        _awsApiBaseUrl.value = SessionManager.getApiBaseUrl(appContext)
+        _apiBaseUrl.value = SessionManager.getApiBaseUrl(appContext)
         syncPantryFromCloudIfAuthenticated()
     }
 

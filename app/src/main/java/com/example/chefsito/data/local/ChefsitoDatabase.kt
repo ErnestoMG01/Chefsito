@@ -39,7 +39,7 @@ abstract class ChefsitoDatabase : RoomDatabase() {
                     ChefsitoDatabase::class.java,
                     "chefsito_database"
                 )
-                    // Si cambia el schema se recrea la BD local y se re-sincroniza con AWS/seed.
+                    // Si cambia el schema se recrea la BD local y se re-sincroniza con el servidor/seed.
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                 INSTANCE = instance

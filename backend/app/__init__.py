@@ -1,1 +1,1 @@
-"""Paquete principal del Backend Cloud de Chefsito para AWS."""
+"""Paquete principal del backend de Chefsito."""

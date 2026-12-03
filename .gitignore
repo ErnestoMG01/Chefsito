@@ -4,6 +4,7 @@
 *.iml
 .gradle/
 .gradle-local/
+.kotlin/
 /build/
 /app/build/
 /captures/
@@ -32,6 +33,11 @@ backend/.env
 backend/.env.*
 !.env.example
 !backend/.env.example
+
+# ==============================================================================
+# Contexto local de agentes (se conserva en el equipo, no se publica)
+# ==============================================================================
+AGENTS.md
 
 # ==============================================================================
 # IDE (Android Studio / IntelliJ) y Sistema Operativo

@@ -1,6 +1,6 @@
 # Manual Técnico
 
-**Chefsito — Documentación de arquitectura, implementación, compilación y operación**
+**Chefsito — Documentación de arquitectura, implementación, compilación y puesta en marcha**
 
 Universidad Politécnica de Chiapas
 Tecnología de la Información e Innovación Digital
@@ -9,8 +9,8 @@ Desarrollo de Aplicaciones Móviles
 | Campo | Valor |
 |---|---|
 | Elaborado por | Ernesto Montes García, Erick de Jesús Nafate Nafate |
-| Versión del documento | 1.1 |
-| Versión del software | v1.0.1 (`versionCode` 2) |
+| Versión del documento | 1.2 |
+| Versión del software | v1.0.2 (`versionCode` 3) |
 | Fecha | 02/12/2026 |
 | Repositorio | <https://github.com/ErnestoMG01/Chefsito> |
 | Estado | Revisado y aprobado para entrega |
@@ -42,7 +42,8 @@ Desarrollo de Aplicaciones Móviles
 | Versión | Fecha | Autor | Cambio / versión de software |
 |---|---|---|---|
 | 1.0 | 02/11/2026 | Ernesto Montes García, Erick de Jesús Nafate Nafate | Versión inicial del manual correspondiente a `v1.0.0`. |
-| 1.1 | 02/12/2026 | Ernesto Montes García, Erick de Jesús Nafate Nafate | Se reestructura el documento a los 10 apartados de la rúbrica; se agrega el apartado de compilación, firma y despliegue; se corrigen versiones reales; se documenta la corrección del fallo de arranque en release (R8) y se actualiza a `v1.0.1` (`versionCode` 2). |
+| 1.1 | 02/12/2026 | Ernesto Montes García, Erick de Jesús Nafate Nafate | Se reestructura el documento a los 10 apartados de la rúbrica; se documenta la compilación, la firma y la instalación de `v1.0.1`; se corrige el fallo de arranque release provocado por R8. |
+| 1.2 | 02/12/2026 | Ernesto Montes García, Erick de Jesús Nafate Nafate | Se actualiza a `v1.0.2` (`versionCode` 3); se ajusta el texto del botón de sincronización a **Actualizar**; se retiran del repositorio y de la documentación las referencias de despliegue en nube, las credenciales y los datos sensibles; se conserva la funcionalidad de la aplicación y se actualizan las evidencias. |
 
 ## 1.2 Revisión y aprobación
 
@@ -62,7 +63,7 @@ Desarrollo de Aplicaciones Móviles
 | 04 | Tecnologías, estructura del código, repositorio y dependencias. |
 | 05 | Modelo de datos, diccionario, almacenamiento e interfaces. |
 | 06 | Instalación y configuración del entorno. |
-| 07 | Compilación, firma digital, APK/AAB, despliegue e instalación. |
+| 07 | Compilación, firma digital, APK/AAB, instalación, actualización y reversión. |
 | 08 | Seguridad, privacidad, permisos y atributos de calidad. |
 | 09 | Operación, registros, respaldos, diagnóstico y mantenimiento. |
 | 10 | Evidencias, documentación complementaria, lista de verificación y referencias. |
@@ -73,11 +74,11 @@ Desarrollo de Aplicaciones Móviles
 
 ## 2.1 Introducción
 
-Chefsito es una aplicación Android nativa para planificar comidas mexicanas a partir de la despensa del usuario, del costo real que este captura por ingrediente y de un presupuesto objetivo diario o semanal. La aplicación opera con arquitectura **offline-first**: la fuente de verdad local es Room (SQLite) y el backend en AWS es un componente **opcional** de sincronización multiusuario.
+Chefsito es una aplicación Android nativa para planificar comidas mexicanas a partir de la despensa del usuario, del costo real que este captura por ingrediente y de un presupuesto objetivo diario o semanal. La aplicación opera con arquitectura **offline-first**: la fuente de verdad local es Room (SQLite) y el backend es un componente **opcional** de sincronización multiusuario.
 
 El sistema calcula el costo de cada receta separando los ingredientes que el usuario ya posee de los que le faltan, y genera hasta tres alternativas por tipo de comida (Desayuno, Comida y Cena) para un día o una semana. Adicionalmente ofrece modo de cocina paso a paso, lectura por voz, exportación a PDF, favoritos por usuario, catálogo dinámico y consulta de recetas externas.
 
-Este manual permite comprender, instalar, compilar, firmar, desplegar, operar y mantener la versión entregada.
+Este manual permite comprender, instalar, compilar, firmar, poner en marcha, operar y mantener la versión entregada. El despliegue en infraestructura de nube no forma parte del alcance documentado de esta entrega; la puesta en marcha se realiza de forma local y la aplicación conserva su operación offline.
 
 ## 2.2 Alcance y destinatarios
 
@@ -86,29 +87,29 @@ Este manual permite comprender, instalar, compilar, firmar, desplegar, operar y 
 | Módulo | Descripción |
 |---|---|
 | Splash | Pantalla de carga con identidad visual y versión de la aplicación. |
-| Auth | Registro e inicio de sesión con backend AWS (JWT + Bcrypt) y respaldo local en Room. |
+| Auth | Registro e inicio de sesión con backend opcional (JWT + Bcrypt) y respaldo local en Room. |
 | Home | Inicio con accesos rápidos, resumen y recetas de la comunidad vía API externa. |
 | Plan | Planificación Día/Semana, alternativas por comida, desglose de costos y catálogo dinámico. |
 | Favoritos | Recetas marcadas por el usuario activo, aisladas por `userId`. |
-| Perfil | Datos del usuario, foto de galería, visibilidad de contraseña, cambio de contraseña y URL del servidor AWS. |
+| Perfil | Datos del usuario, foto de galería, visibilidad de contraseña y URL del servidor de sincronización. |
 | Despensa | Captura y edición de costo real por ingrediente y presupuesto objetivo. |
 | Detalle de receta | Resumen, costos, modo paso a paso, TextToSpeech y exportación a PDF. |
 | Detalle comunitario | Detalle de recetas obtenidas de la API externa. |
 
 **Plataforma:** Android, `minSdk 24` (Android 7.0), `targetSdk 35` (Android 15), `compileSdk 37`.
 
-**Versión entregada:** `v1.0.1`, `versionCode 2`, `versionName 1.0.1`, tag anotado `v1.0.1`.
+**Versión entregada:** `v1.0.2`, `versionCode 3`, `versionName 1.0.2`, tag anotado `v1.0.2`.
 
 **Destinatarios:** desarrolladores, administradores de sistemas, personal de soporte técnico y evaluadores académicos.
 
-**Exclusiones:** no se realiza publicación en Google Play; la distribución es mediante APK/AAB firmados y un GitHub Release. El backend en AWS Academy es un entorno de laboratorio, no de producción.
+**Exclusiones:** no se realiza publicación en Google Play; la distribución es mediante APK/AAB firmados y un GitHub Release. El backend es opcional y se ejecuta en un entorno local de laboratorio; no se documenta ni se incluye infraestructura de nube en el repositorio.
 
 ## 2.3 Requisitos y restricciones
 
 | ID | Requisito | Componente asociado |
 |---|---|---|
 | RF-01 | Registro e inicio de sesión con validación de correo y contraseña. | `AuthViewModel`, `AuthRepositoryImpl`, `AuthScreen` |
-| RF-02 | Autenticación en la nube con JWT y Bcrypt, con respaldo local. | `ChefsitoCloudApiService`, `security.py`, `UserDao` |
+| RF-02 | Autenticación con JWT y Bcrypt, con respaldo local. | `ChefsitoCloudApiService`, `security.py`, `UserDao` |
 | RF-03 | Captura de costo real (`userCost`) por ingrediente. | `PantryScreen`, `IngredientEntity`, `ChefViewModel` |
 | RF-04 | Generación de plan Día/Semana con hasta 3 alternativas por comida. | `RecipeViewModel`, `GenerateRecipePlanUseCase` |
 | RF-05 | Cálculo de costo total, ingredientes faltantes y ajuste al presupuesto. | `RecipeCosting`, `RecipeRepositoryImpl` |
@@ -117,15 +118,15 @@ Este manual permite comprender, instalar, compilar, firmar, desplegar, operar y 
 | RF-08 | Lectura por voz en español (`es-MX`). | `TextToSpeech` en `RecipeDetailScreen` |
 | RF-09 | Exportación de receta a PDF y compartición segura. | `PdfExporter`, `FileProvider` |
 | RF-10 | Foto de perfil desde galería, persistida por usuario. | `ProfileScreen`, `ImageUtils`, `SessionManager` |
-| RF-11 | Catálogo dinámico: sincronización y publicación de recetas en AWS. | `PlanScreen`, `RecipeRepositoryImpl`, endpoints `/api/v1/recipes` |
+| RF-11 | Catálogo dinámico: sincronización y publicación de recetas en el backend opcional. | `PlanScreen`, `RecipeRepositoryImpl`, endpoints `/api/v1/recipes` |
 | RF-12 | Recetas de la comunidad con estados de carga, éxito y error. | `CommunityViewModel`, `CommunityRepositoryImpl` |
 
 | ID | Restricción | Justificación |
 |---|---|---|
 | R-01 | `fallbackToDestructiveMigration(dropAllTables = true)` en Room v5. | Simplifica la entrega académica; las recetas se resiembran. |
 | R-02 | Hash local SHA-256 sin salt; el backend usa Bcrypt con salt. | El hash local es solo respaldo offline; no se usa en producción. |
-| R-03 | `usesCleartextTraffic="true"` para el backend HTTP del laboratorio. | El laboratorio AWS no cuenta con certificado TLS. |
-| R-04 | Backend alojado en AWS Academy con IP elástica. | Entorno académico con recursos limitados y temporales. |
+| R-03 | `usesCleartextTraffic="true"` para el backend HTTP local. | El entorno de laboratorio no cuenta con certificado TLS. |
+| R-04 | Backend opcional ejecutado en un entorno local. | Entorno académico con recursos limitados; la app funciona offline. |
 | R-05 | `allowBackup="true"` sin exclusiones específicas. | Comodidad de restauración en la demo; revisar para producción. |
 
 ## 2.4 Glosario y documentos relacionados
@@ -137,10 +138,8 @@ Este manual permite comprender, instalar, compilar, firmar, desplegar, operar y 
 | Jetpack Compose | Kit de UI declarativa de Android. |
 | Navigation Compose | Navegación por rutas para Compose. |
 | Coil | Carga de imágenes remotas en Compose. |
-| JWT | JSON Web Token usado para autenticar al usuario contra AWS. |
+| JWT | JSON Web Token usado para autenticar al usuario contra el backend. |
 | Bcrypt | Función de hash de contraseñas con salt, usada en el backend. |
-| EC2 | Máquina virtual de Amazon Web Services que aloja el backend. |
-| RDS | Servicio de base de datos gestionada de AWS (compatible con PostgreSQL). |
 | FileProvider | Proveedor de archivos de Android para compartir URIs de forma segura. |
 | PdfDocument | API nativa de Android para generar PDF. |
 | TTS | TextToSpeech, síntesis de voz nativa. |
@@ -152,7 +151,6 @@ Este manual permite comprender, instalar, compilar, firmar, desplegar, operar y 
 **Documentos relacionados**
 
 - `README.md` — descripción general, arquitectura y guía rápida.
-- `AWS_DEPLOYMENT_GUIDE.md` — despliegue del backend en AWS Academy.
 - `docs/evidencias/` — salidas reales de compilación, firma, instalación y operación.
 - `docs/img/` — diagramas del sistema.
 - Especificación de requisitos y manual de usuario del proyecto.
@@ -169,12 +167,12 @@ Este manual permite comprender, instalar, compilar, firmar, desplegar, operar y 
 | Room (SQLite) | Persistencia local de usuarios, recetas, despensa y favoritos. |
 | SharedPreferences | Sesión, JWT, URL del servidor, presupuesto y foto por usuario. |
 | API DummyJSON | Recetas de inspiración para la sección de la comunidad. |
-| Backend AWS (EC2 + PostgreSQL) | Autenticación JWT, sincronización de despensa/favoritos y catálogo dinámico. |
+| Backend opcional (FastAPI + PostgreSQL) | Autenticación JWT, sincronización de despensa/favoritos y catálogo dinámico. |
 | FileProvider | Compartición segura de los PDF generados. |
 
 ![Diagrama de contexto de Chefsito.](img/fig-01-contexto.png)
 
-**Figura 1.** Contexto del sistema: el usuario interactúa con la app, que usa Room, SharedPreferences y FileProvider en el dispositivo, la API DummyJSON y el backend AWS.
+**Figura 1.** Contexto del sistema: el usuario interactúa con la app, que usa Room, SharedPreferences y FileProvider en el dispositivo, la API DummyJSON y el backend opcional.
 
 ![Flujo de información principal.](img/fig-02-flujo-informacion.png)
 
@@ -186,7 +184,7 @@ Chefsito aplica Clean Architecture con dependencias unidireccionales: la UI desc
 
 ![Arquitectura en capas.](img/fig-03-arquitectura.png)
 
-**Figura 3.** Arquitectura en capas: UI, Domain y Data, con Room y los clientes HTTP hacia DummyJSON y AWS.
+**Figura 3.** Arquitectura en capas: UI, Domain y Data, con Room y los clientes HTTP hacia DummyJSON y el backend opcional.
 
 | Capa | Paquetes | Responsabilidad |
 |---|---|---|
@@ -202,13 +200,13 @@ Patrones aplicados: **Repository**, **Use Case**, **ViewModel + StateFlow**, **i
 |---|---|---|
 | `ui/screens/plan/PlanScreen.kt` | Selector Día/Semana, presupuesto, alternativas por comida, catálogo dinámico. | `RecipeViewModel`, `ChefViewModel` |
 | `ui/screens/pantry/PantryScreen.kt` | Alta, edición y eliminación de ingredientes con costo real. | `ChefViewModel` |
-| `ui/screens/profile/ProfileScreen.kt` | Perfil, foto, contraseña y configuración del servidor AWS. | `ChefViewModel`, `SessionManager` |
+| `ui/screens/profile/ProfileScreen.kt` | Perfil, foto y configuración del servidor de sincronización. | `ChefViewModel`, `SessionManager` |
 | `ui/screens/auth/AuthScreen.kt` | Login y registro con validaciones. | `AuthViewModel` |
 | `ui/screens/recipe/RecipeDetailScreen.kt` | Resumen, paso a paso, TTS y PDF. | `RecipeViewModel`, `PdfExporter` |
 | `ui/recipe/RecipeViewModel.kt` | Orquesta plan, favoritos y catálogo dinámico. | `RecipeRepository`, `GenerateRecipePlanUseCase` |
 | `data/domain/RecipeCosting.kt` | Separa ingredientes propios de faltantes y calcula el ajuste al presupuesto. | `RecipeEntity`, `IngredientEntity` |
-| `data/repository/RecipeRepositoryImpl.kt` | Recomendación, seed, favoritos y sincronización cloud. | DAOs, `ChefsitoCloudApiService` |
-| `data/repository/AuthRepositoryImpl.kt` | Login/registro híbrido AWS + Room. | `UserDao`, `ChefsitoCloudApiService` |
+| `data/repository/RecipeRepositoryImpl.kt` | Recomendación, seed, favoritos y sincronización con el backend. | DAOs, `ChefsitoCloudApiService` |
+| `data/repository/AuthRepositoryImpl.kt` | Login/registro híbrido backend + Room. | `UserDao`, `ChefsitoCloudApiService` |
 | `data/local/ChefsitoDatabase.kt` | Room v5 con cuatro entidades. | DAOs y entidades |
 | `utils/SessionManager.kt` | Sesión, JWT, URL del backend y foto. | `SharedPreferences` |
 | `utils/PdfExporter.kt` | Generación de PDF nativo. | `PdfDocument`, `FileProvider` |
@@ -234,12 +232,12 @@ Patrones aplicados: **Repository**, **Use Case**, **ViewModel + StateFlow**, **i
 
 1. El usuario captura correo y contraseña.
 2. `AuthViewModel` valida formato y coincidencia.
-3. `AuthRepositoryImpl` intenta el backend AWS; si no hay red, aplica respaldo local en Room.
+3. `AuthRepositoryImpl` intenta el backend; si no hay red, aplica respaldo local en Room.
 4. Se guarda sesión y JWT en `SessionManager` y se navega a Home.
 
 ![Flujo de autenticación.](img/fig-05-flujo-autenticacion.png)
 
-**Figura 5.** Autenticación con AWS y respaldo local.
+**Figura 5.** Autenticación con backend opcional y respaldo local.
 
 **Exportación a PDF**
 
@@ -259,7 +257,7 @@ Patrones aplicados: **Repository**, **Use Case**, **ViewModel + StateFlow**, **i
 | Room como fuente de verdad local | Consultas tipadas y persistencia estructurada. | Solo SharedPreferences | Mayor complejidad inicial, mejor integridad. |
 | Migración destructiva en Room v5 | Entrega académica; el catálogo se resiembra. | Migraciones incrementales | Pérdida de datos al cambiar esquema. |
 | `HttpURLConnection` + `org.json` | Cero dependencias HTTP adicionales. | Retrofit/OkHttp | Más código, menos dependencias. |
-| JWT + Bcrypt en backend | Seguridad multiusuario real. | Sesiones en memoria | Requiere backend disponible. |
+| JWT + Bcrypt en backend | Autenticación multiusuario. | Sesiones en memoria | Requiere backend disponible. |
 | R8 con `packageScope = setOf("androidx.**")` | Evita el reempaquetado de `kotlin.sequences` que provocaba `IllegalAccessError` al arrancar el APK release. | Desactivar R8 por completo | Se conserva la optimización y el APK arranca correctamente. |
 | Firma release con KeyStore propio | Requisito de entrega y actualizaciones futuras. | APK debug | Artefacto válido para distribución. |
 
@@ -321,8 +319,6 @@ Chefsito/
 │   └── evidencias/
 ├── gradle/libs.versions.toml
 ├── docker-compose.yml
-├── deploy_aws_ec2.sh
-├── AWS_DEPLOYMENT_GUIDE.md
 └── README.md
 ```
 
@@ -335,8 +331,7 @@ Convenciones: paquete de código `com.example.chefsito`, `namespace`/`applicatio
 | URL | <https://github.com/ErnestoMG01/Chefsito.git> |
 | Rama de entrega | `main` (rama por defecto) |
 | Rama de integración | `feat/243873` (fusionada en `main`) |
-| Etiqueta | `v1.0.1` (tag anotado) |
-| Commit de la versión | `6992adb42bf418375d4fb8f100b6ff800cdf93d6` |
+| Etiqueta | `v1.0.2` (tag anotado) |
 | Estrategia | Ramas `feat/243873` y `feat/253414` integradas; `main` como versión final |
 | Catálogo de dependencias | `gradle/libs.versions.toml` |
 | Convención de commits | `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `merge:` |
@@ -346,7 +341,7 @@ Obtención del código:
 ```bash
 git clone https://github.com/ErnestoMG01/Chefsito.git
 cd Chefsito
-git checkout main        # o: git checkout v1.0.1
+git checkout main        # o: git checkout v1.0.2
 ```
 
 ## 4.4 Implementación de componentes críticos
@@ -355,8 +350,8 @@ git checkout main        # o: git checkout v1.0.1
 |---|---|---|---|
 | Motor de costos | `data/domain/RecipeCosting.kt` | Separa ingredientes propios y faltantes; tolera acentos y mayúsculas. | `RecipeEntity`, despensa, presupuesto → `RecipeCostBreakdown` |
 | Planificación | `domain/usecase/GenerateRecipePlanUseCase.kt` | Genera plan diario y semanal. | Presupuesto, día, tipo → `RecipePlanResult` |
-| Repositorio de recetas | `data/repository/RecipeRepositoryImpl.kt` | Recomendación, favoritos, seed y sincronización AWS. | Filtros → recetas y costos |
-| Autenticación | `data/repository/AuthRepositoryImpl.kt` | Login/registro cloud con respaldo local. | Credenciales → `UserEntity` + JWT |
+| Repositorio de recetas | `data/repository/RecipeRepositoryImpl.kt` | Recomendación, favoritos, seed y sincronización con el backend. | Filtros → recetas y costos |
+| Autenticación | `data/repository/AuthRepositoryImpl.kt` | Login/registro backend con respaldo local. | Credenciales → `UserEntity` + JWT |
 | Sesión | `utils/SessionManager.kt` | Usuario activo, token, URL y foto. | `Context` → SharedPreferences |
 | PDF | `utils/PdfExporter.kt` | Documento nativo con costos y pasos. | Receta, desglose → archivo PDF |
 | Backend | `backend/app/main.py` | Endpoints REST y reglas de negocio. | HTTP/JSON → respuestas tipadas |
@@ -425,8 +420,8 @@ En el backend, PostgreSQL replica el aislamiento multiusuario:
 - **Versión de Room:** 5.
 - **Migración:** `fallbackToDestructiveMigration(dropAllTables = true)`.
 - **Seed:** `ChefsitoApplication.onCreate()` invoca `seedIfEmpty()`; el catálogo local contiene 24 recetas mexicanas (8 desayunos, 8 comidas y 8 cenas).
-- **Backend:** al iniciar, si el catálogo está vacío, se cargan 36 recetas (24 base + 12 en la nube).
-- **Sincronización:** las recetas de AWS se importan sin duplicados mediante `externalId`.
+- **Backend:** al iniciar, si el catálogo está vacío, se cargan las recetas base del catálogo.
+- **Sincronización:** las recetas del backend se importan sin duplicados mediante `externalId`.
 - **Aislamiento:** despensa, favoritos y presupuesto se filtran por `userId`.
 
 ## 5.4 Interfaces e integraciones
@@ -440,11 +435,8 @@ En el backend, PostgreSQL replica el aislamiento multiusuario:
 | POST | `/api/v1/auth/login` | Ninguna (rate limit) | Login y emisión de JWT. |
 | GET | `/api/v1/auth/me` | Bearer JWT | Perfil del usuario. |
 | PUT | `/api/v1/auth/me` | Bearer JWT | Actualización de perfil. |
-| POST | `/api/v1/auth/change-password` | Bearer JWT (rate limit) | Cambio de contraseña validando la actual; rehash con Bcrypt. |
 | GET | `/api/v1/recipes` | Opcional | Catálogo de recetas. |
-| POST | `/api/v1/recipes` | JWT o `X-Admin-Key` | Alta de receta. |
-| POST | `/api/v1/recipes/bulk` | `X-Admin-Key` | Carga masiva. |
-| POST | `/api/v1/recipes/sync-external` | Pública en laboratorio | Ingesta desde TheMealDB y DummyJSON. |
+| POST | `/api/v1/recipes` | JWT | Alta de receta. |
 | GET | `/api/v1/pantry` | Bearer JWT | Despensa del usuario. |
 | POST | `/api/v1/pantry` | Bearer JWT | Alta/actualización de ingrediente. |
 | DELETE | `/api/v1/pantry/{item_name}` | Bearer JWT | Eliminación de ingrediente. |
@@ -457,7 +449,7 @@ En el backend, PostgreSQL replica el aislamiento multiusuario:
 |---|---|---|---|
 | DummyJSON | `GET https://dummyjson.com/recipes?limit=8` | JSON → `List<CommunityRecipe>` | `CommunityUiState.Error` con respaldo local. |
 | TheMealDB | Consumida por el backend | JSON → recetas normalizadas | `sync-external` reporta importadas/actualizadas. |
-| Backend AWS | `http://18.211.212.171:8000` (configurable) | REST + JWT | Timeout → modo local. |
+| Backend local | `http://10.0.2.2:8000` (configurable) | REST + JWT | Timeout → modo local. |
 | FileProvider | `${applicationId}.fileprovider` | URI del PDF | `exported=false`, `grantUriPermissions=true`. |
 | SharedPreferences | `chefsito_session`, `chefsito_prefs_<userId>` | Clave-valor | `MODE_PRIVATE`. |
 
@@ -472,8 +464,8 @@ En el backend, PostgreSQL replica el aislamiento multiusuario:
 - Android 7.0 (API 24) o superior; recomendado Android 13 o superior.
 - 50 MB libres como mínimo.
 - 2 GB de RAM recomendados.
-- Conectividad opcional para el modo local; necesaria para AWS y recetas de la comunidad.
-- Puertos: 8000 (backend del laboratorio) y 443 (HTTPS externo).
+- Conectividad opcional para el modo local; necesaria para el backend y recetas de la comunidad.
+- Puertos: 8000 (backend local) y 443 (HTTPS externo).
 
 **Desarrollo**
 
@@ -482,7 +474,7 @@ En el backend, PostgreSQL replica el aislamiento multiusuario:
 - Android SDK con Build-Tools 36.0.0 y plataforma 37.
 - Gradle 9.6.0 (wrapper incluido).
 - Docker y Docker Compose para el backend.
-- Python 3.12 y PostgreSQL 16 si se ejecuta el backend sin Docker.
+- Python 3.12 o superior y PostgreSQL 16 si se ejecuta el backend sin Docker.
 
 ## 6.2 Preparación e instalación
 
@@ -497,11 +489,11 @@ git checkout main
 3. Compilar debug: `.\gradlew.bat assembleDebug`.
 4. Instalar: `adb install -r app\build\outputs\apk\debug\app-debug.apk`.
 
-**Backend local**
+**Backend local (opcional)**
 
 ```bash
 cp backend/.env.example .env
-# Editar .env con DATABASE_URL, POSTGRES_PASSWORD, JWT_SECRET_KEY y ADMIN_API_KEY
+# Completar .env con los valores locales; no se documentan credenciales.
 docker compose up -d --build
 curl http://127.0.0.1:8000/health
 ```
@@ -511,23 +503,24 @@ curl http://127.0.0.1:8000/health
 | Parámetro | Ubicación | Valor / formato |
 |---|---|---|
 | `applicationId` | `app/build.gradle.kts` | `com.upchiapas.chefsito` |
-| `versionName` | `app/build.gradle.kts` | `1.0.1` |
-| `versionCode` | `app/build.gradle.kts` | `2` |
+| `versionName` | `app/build.gradle.kts` | `1.0.2` |
+| `versionCode` | `app/build.gradle.kts` | `3` |
 | `minSdk` / `targetSdk` | `app/build.gradle.kts` | 24 / 35 |
 | `storeFile` | `keystore.properties` | `app/chefsito-release.jks` |
-| `aws_api_base_url` | `SessionManager.kt` / Perfil | `http://18.211.212.171:8000` |
-| `DATABASE_URL` | `.env` (servidor) | `postgresql://usuario:clave@host:5432/chefsito_db` |
-| `JWT_SECRET_KEY` | `.env` (servidor) | Cadena aleatoria de 32+ caracteres |
-| `ADMIN_API_KEY` | `.env` (servidor) | Cadena aleatoria para administración |
+| `keyAlias` | `keystore.properties` | `chefsito_release` |
+| `api_base_url` | `SessionManager.kt` / Perfil | `http://10.0.2.2:8000` |
+| `POSTGRES_DB` | `.env` local | `chefsito_db` |
+
+> Las contraseñas, claves de firma y claves de API se configuran localmente en archivos ignorados por Git. No se incluyen en este manual, en el repositorio ni en las evidencias.
 
 ## 6.4 Verificación de instalación
 
 - `.\gradlew.bat assembleDebug` finaliza con `BUILD SUCCESSFUL`.
-- El APK se instala y muestra la pantalla Splash con `v1.0.1`.
+- El APK se instala y muestra la pantalla Splash con `v1.0.2`.
 - El registro/login llega a Home.
 - El catálogo local muestra las 24 recetas sembradas.
 - El plan genera alternativas con desglose de costos.
-- `GET /health` responde `200` con `database_connected: true`.
+- `GET /health` responde `200` con `database_connected: true` cuando el backend local está activo.
 
 ---
 
@@ -540,8 +533,8 @@ curl http://127.0.0.1:8000/health
 | Nombre oficial | Chefsito |
 | `applicationId` | `com.upchiapas.chefsito` |
 | `namespace` | `com.upchiapas.chefsito` |
-| `versionName` | `1.0.1` |
-| `versionCode` | `2` |
+| `versionName` | `1.0.2` |
+| `versionCode` | `3` |
 | `minSdk` | 24 |
 | `targetSdk` | 35 |
 | `compileSdk` | 37 |
@@ -555,14 +548,14 @@ defaultConfig {
     applicationId = "com.upchiapas.chefsito"
     minSdk = 24
     targetSdk = 35
-    versionCode = 2
-    versionName = "1.0.1"
+    versionCode = 3
+    versionName = "1.0.2"
 }
 ```
 
 ## 7.2 KeyStore y configuración de firma
 
-El KeyStore se generó con `keytool` y **no se versiona** (`.gitignore` excluye `*.jks` y `keystore.properties`). La plantilla `keystore.properties.example` documenta las claves necesarias.
+El KeyStore se generó con `keytool` y **no se versiona** (`.gitignore` excluye `*.jks` y `keystore.properties`). La plantilla `keystore.properties.example` documenta las claves necesarias sin incluir valores reales.
 
 ```bash
 keytool -genkeypair \
@@ -572,10 +565,10 @@ keytool -genkeypair \
   -keyalg RSA \
   -keysize 2048 \
   -validity 10000 \
-  -storepass <STORE_PASSWORD> \
-  -keypass <KEY_PASSWORD> \
   -dname "CN=Ernesto Montes Garcia, OU=Ingenieria en Software, O=UPChiapas, L=Suchiapa, ST=Chiapas, C=MX"
 ```
+
+`keytool` solicita las contraseñas de forma interactiva; no se escriben en el comando ni se documentan.
 
 Datos del certificado:
 
@@ -586,15 +579,14 @@ Datos del certificado:
 | Validez | 01/12/2026 – 18/04/2054 |
 | SHA-256 del certificado | `1D:50:1B:42:15:9C:66:97:B9:D1:14:25:40:44:70:C1:6E:5C:CE:E6:EA:87:05:5A:F6:ED:B0:BA:A0:71:ED:CF` |
 
-`app/build.gradle.kts` lee las credenciales desde `keystore.properties` (o variables de entorno `CHEF_KEYSTORE_FILE`, `CHEF_KEYSTORE_PASSWORD`, `CHEF_KEY_ALIAS`, `CHEF_KEY_PASSWORD`) y crea la configuración `release` solo si todos los valores existen:
+`app/build.gradle.kts` lee la configuración desde `keystore.properties` (o variables de entorno) y crea la configuración `release` solo si los valores existen. Las credenciales se suministran localmente y no se reproducen en el manual:
 
 ```kotlin
 signingConfigs {
     create("release") {
         storeFile = rootProject.file(storePath)
-        storePassword = storePass
         keyAlias = alias
-        keyPassword = keyPass
+        // Las contraseñas se cargan desde keystore.properties o variables de entorno.
     }
 }
 buildTypes {
@@ -608,7 +600,27 @@ buildTypes {
 }
 ```
 
-## 7.3 Compilación release (APK y AAB)
+## 7.3 Instalación y puesta en marcha
+
+Una vez generado el APK firmado (apartado 7.4), se instala y se inicia la aplicación:
+
+```powershell
+adb install -r app\build\outputs\apk\release\app-release.apk
+adb shell am start -n com.upchiapas.chefsito/com.example.chefsito.MainActivity
+```
+
+Comprobaciones (evidencia en `docs/evidencias/07-compilacion/07-instalacion-adb.txt` y `08-app-ejecutando.png`):
+
+1. El sistema instala el paquete `com.upchiapas.chefsito` con `versionName=1.0.2` y `versionCode=3`.
+2. La aplicación abre en la pantalla Splash y navega a Auth/Home sin cerrarse.
+3. El registro y el login funcionan.
+4. La sección Plan genera el menú y muestra costos.
+5. El PDF se genera y se abre o comparte.
+6. El botón **Actualizar** sincroniza el catálogo cuando el backend está disponible.
+
+> **Validación realizada.** El APK se instala y ejecuta en un dispositivo Android compatible. La comprobación incluye `versionCode`, `versionName`, ausencia de cierres en `logcat` y captura de la pantalla principal. La instalación por ADB puede requerir habilitar la opción **Instalar por USB** en dispositivos con capas de personalización restrictivas.
+
+## 7.4 Compilación release (APK y AAB)
 
 Comandos ejecutados desde la raíz del proyecto (Windows):
 
@@ -620,13 +632,13 @@ Resultado: `BUILD SUCCESSFUL`. La tarea `minifyReleaseWithR8` se ejecuta con R8 
 
 | Artefacto | Ruta | Tamaño |
 |---|---|---|
-| APK firmado | `app/build/outputs/apk/release/app-release.apk` | 3,920,567 bytes (3.74 MiB) |
-| AAB firmado | `app/build/outputs/bundle/release/app-release.aab` | 5,873,356 bytes (5.60 MiB) |
+| APK firmado | `app/build/outputs/apk/release/app-release.apk` | 3.74 MB (3 920 567 bytes) |
+| AAB firmado | `app/build/outputs/bundle/release/app-release.aab` | 5.60 MB (5 873 317 bytes) |
 | Mapeo R8 | `app/build/outputs/mapping/release/mapping.txt` | — |
 
 > **Nota técnica.** Durante la primera compilación release se detectó un fallo de arranque por reempaquetado de R8. La configuración final usa `packageScope = setOf("androidx.**")` y la regla `-keep class kotlin.sequences.** { *; }` en `app/src/main/keepRules/rules.keep`. Tras la corrección, el APK arranca correctamente.
 
-## 7.4 Verificación de la firma
+## 7.5 Verificación de la firma
 
 **APK (esquema v2):**
 
@@ -659,54 +671,25 @@ Salida: `jar verified.` con firma `SHA256withRSA` de 2048 bits.
 
 | Archivo | SHA-256 |
 |---|---|
-| `app-release.apk` | `8453AD03C0CBFCD16DD8D661B9DBA2DA66B3E5004000CE84BEF73AD3D3A93411` |
-| `app-release.aab` | `10453B1E5871F6123CE88D114E9CC40237AB09F9FE3499D40F3FB69902FA845F` |
+| `app-release.apk` | `C48C8E622B6A9FEEFCC096A9EAB818441038909525016DD4C44974B1FF3E8248` |
+| `app-release.aab` | `9D72AAD1011889942A8EBC4E283D0C29F4812718B3F75E5C5B980B2222A3F9E7` |
 
 Las salidas completas se conservan en `docs/evidencias/07-compilacion/`.
 
-## 7.5 Instalación y puesta en marcha
+## 7.6 Puesta en marcha del backend local (opcional)
 
-```powershell
-adb install -r app\build\outputs\apk\release\app-release.apk
-adb shell am start -n com.upchiapas.chefsito/com.example.chefsito.MainActivity
-```
-
-Comprobaciones (evidencia en `docs/evidencias/07-compilacion/07-instalacion-adb.txt` y `08-app-ejecutando.png`):
-
-1. El sistema instala el paquete `com.upchiapas.chefsito` con `versionName=1.0.1` y `versionCode=2`.
-2. La aplicación abre en la pantalla Splash y navega a Auth/Home sin cerrarse.
-3. El registro y el login funcionan.
-4. La sección Plan genera el menú y muestra costos.
-5. El PDF se genera y se abre o comparte.
-6. La sincronización con AWS importa recetas.
-7. El cambio de contraseña actualiza la credencial y permite iniciar sesión con la nueva (`docs/evidencias/09-operacion/03-cambio-contrasena.png` y `04-login-nueva-contrasena.png`).
-
-> **Validación realizada.** El APK se instaló y ejecutó en el emulador `Pixel_8` con Android 17: el proceso permaneció activo, la pantalla mostró `v1.0.1` y `logcat -b crash` quedó vacío. En el teléfono físico (`M76DPR8PWC4P9PYT`) MIUI exige habilitar manualmente la opción **Instalar por USB** para aceptar instalaciones por ADB; la versión `v1.0.0` ya había sido instalada y verificada en ese dispositivo.
-
-## 7.6 Arquitectura de despliegue del backend
-
-```
-Internet
-   │  TCP 8000
-   ▼
-Security Group (22 restringido a IP de administración; 80/443/8000 abiertos)
-   ▼
-Amazon EC2 (Ubuntu, IP elástica 18.211.212.171, IP privada 172.31.18.62, t3.micro)
-   ├── UFW: 22, 80, 443, 8000
-   ├── Docker: chefsito_cloud_api  (FastAPI + Uvicorn, 2 workers, usuario no root)
-   └── Docker: chefsito_postgres_db (PostgreSQL 16, solo 127.0.0.1:5432)
-```
-
-El backend puede apuntar a una instancia de Amazon RDS cambiando `DATABASE_URL`; en el laboratorio se ejecuta PostgreSQL en contenedor para simplificar el aprovisionamiento.
-
-**Verificación del despliegue**
+La aplicación funciona sin backend. Para habilitar la sincronización multiusuario en un entorno local:
 
 ```bash
+cp backend/.env.example .env
+# Completar los valores locales en .env (archivo ignorado por Git).
+docker compose up -d --build
 curl -s http://127.0.0.1:8000/health
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/docs
 docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
-sudo ufw status
 ```
+
+Desde el emulador Android, la URL `http://10.0.2.2:8000` apunta al host local. Desde un dispositivo físico, configurar en **Perfil → Servidor de sincronización** la URL del equipo que ejecuta el backend en la red local. El despliegue en infraestructura de nube queda fuera del alcance de esta entrega y no se incluye en el repositorio.
 
 ## 7.7 Actualización y reversión
 
@@ -748,13 +731,13 @@ sudo ufw status
 | Autenticación | JWT `Bearer` con expiración de 7 días | Implementado |
 | Autorización | Filtros por `user_id` en despensa y favoritos | Implementado |
 | Rate limiting | Límite por IP en login/registro | Implementado |
-| Administración | Cabecera `X-Admin-Key` o JWT para altas de recetas | Implementado |
-| Secretos | Variables de entorno; `.env` y KeyStore fuera de Git | Implementado |
+| Secretos | Variables de entorno; `.env`, KeyStore y credenciales fuera de Git | Implementado |
 | Contenedores | Usuario no root y `HEALTHCHECK` | Implementado |
-| Firewall | UFW y Security Group restringido para SSH | Implementado |
-| Transporte | HTTP en el laboratorio (`usesCleartextTraffic`) | Limitación |
+| Transporte | HTTP en el entorno local (`usesCleartextTraffic`) | Limitación |
 | Respaldos Android | `allowBackup="true"` sin exclusiones | Limitación |
 | Tokens en reposo | JWT en SharedPreferences sin cifrar | Limitación |
+
+> El repositorio no contiene contraseñas, claves de API, claves privadas ni archivos de configuración con credenciales reales. Las evidencias se limitan a resultados de compilación, firma, instalación y pruebas funcionales.
 
 ## 8.2 Privacidad y permisos
 
@@ -762,7 +745,7 @@ Permisos declarados:
 
 | Permiso | Uso |
 |---|---|
-| `android.permission.INTERNET` | Backend AWS y API de recetas. |
+| `android.permission.INTERNET` | Backend opcional y API de recetas. |
 
 No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La foto de perfil se selecciona mediante `ActivityResultContracts.GetContent` y se copia al almacenamiento interno privado. El PDF se guarda en el directorio de la aplicación y se comparte con `FileProvider` (`exported=false`, `grantUriPermissions=true`).
 
@@ -770,7 +753,7 @@ No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La fot
 
 | Atributo | Evaluación |
 |---|---|
-| Funcionalidad | Núcleo offline completo; módulos cloud dependientes del backend. |
+| Funcionalidad | Núcleo offline completo; módulos de sincronización dependientes del backend opcional. |
 | Eficiencia | Room con consultas indexadas; pool de conexiones en el backend. |
 | Compatibilidad | Android 7.0–15; API REST estándar. |
 | Usabilidad | Navegación inferior, estados de carga y mensajes de error. |
@@ -787,20 +770,21 @@ No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La fot
 | Firma APK | `apksigner verify` | v2 válida |
 | Firma AAB | `jarsigner -verify` | `jar verified` |
 | Backend health | `GET /health` | `200`, base conectada |
-| Catálogo cloud | `GET /api/v1/recipes` | 36 recetas |
+| Catálogo del backend | `GET /api/v1/recipes` | 36 recetas base (ampliable con sincronización) |
 | Registro/login | `POST /auth/register`, `/auth/login` | Token JWT emitido |
+| Perfil autenticado | `GET /auth/me` | `200` con el usuario |
+| Despensa y favoritos | `GET/POST /pantry`, `GET /favorites` | Operaciones aisladas por usuario |
 | Instalación | `adb install` + arranque | App operativa |
 
 ## 8.5 Riesgos y limitaciones
 
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| HTTP sin TLS en el laboratorio | Credenciales expuestas en la red local | Migrar a HTTPS antes de producción |
+| HTTP sin TLS en el entorno local | Credenciales expuestas en la red local | Migrar a HTTPS antes de producción |
 | SHA-256 sin salt en Room | Hash local débil | Usar Bcrypt/Argon2 con salt |
 | Migración destructiva | Pérdida de datos al actualizar | Exportar datos o implementar migraciones |
 | `allowBackup="true"` | Copia de JWT y base local | Desactivar o excluir preferencias sensibles |
-| Dependencia de AWS Academy | El backend puede apagarse | Modo offline y URL configurable |
-| `sync-external` público | Ingesta no autorizada | Proteger con `X-Admin-Key` |
+| Backend opcional no disponible | Sincronización inactiva | Modo offline y URL configurable |
 
 ---
 
@@ -810,7 +794,7 @@ No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La fot
 
 - La app no requiere servicios propios; el ciclo de vida lo gestiona Android.
 - `ChefsitoApplication.onCreate()` siembra el catálogo si está vacío.
-- El backend se opera con Docker Compose y `HEALTHCHECK`.
+- El backend local se opera con Docker Compose y `HEALTHCHECK`.
 - La observabilidad se basa en `logcat`, `docker logs`, `/health` y Swagger.
 
 ## 9.2 Registros
@@ -818,15 +802,15 @@ No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La fot
 | Fuente | Comando | Uso |
 |---|---|---|
 | App Android | `adb logcat -s AndroidRuntime` | Excepciones y cierres. |
-| Backend | `sudo docker logs --tail 200 chefsito_cloud_api` | Errores de API y base de datos. |
+| Backend | `docker logs --tail 200 chefsito_cloud_api` | Errores de API y base de datos. |
 | Estado | `curl http://127.0.0.1:8000/health` | Disponibilidad y conexión a BD. |
-| Contenedores | `sudo docker ps` | Estado y puertos. |
+| Contenedores | `docker ps` | Estado y puertos. |
 
 ## 9.3 Respaldos y recuperación
 
 - **Room:** base local en el almacenamiento privado de la app.
 - **Preferencias:** `chefsito_session` y `chefsito_prefs_<userId>`.
-- **PostgreSQL:** volumen Docker `pgdata` o respaldo gestionado de RDS.
+- **PostgreSQL:** volumen Docker `pgdata`.
 - **Recuperación:** reinstalar la versión anterior y restaurar el volumen/base.
 - **RPO/RTO:** no definidos formalmente (entorno académico).
 
@@ -836,18 +820,18 @@ No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La fot
 |---|---|---|---|
 | La app cierra al abrir en release | Reempaquetado de R8 | Aplicar `packageScope` y keep rules; recompilar | La app abre y navega |
 | `curl` da `Bad hostname` | Se usaron los signos `< >` | Escribir la URL sin corchetes angulares | `200 OK` |
-| Timeout desde la PC pero `200` local | Security Group sin el puerto | Abrir TCP 8000 en el SG **asociado** a la instancia | `curl` externo responde |
+| Timeout desde la PC pero `200` local | Firewall del equipo o URL incorrecta | Verificar puerto 8000 y la URL configurada | `curl` responde |
 | `INSTALL_FAILED_USER_RESTRICTED` (MIUI) | Instalación por USB restringida | Activar "Instalar por USB" y confirmar en el teléfono | `adb install` exitoso |
 | `/health` con `database_connected:false` | `DATABASE_URL` incorrecta | Revisar `.env` y reiniciar el contenedor | `database_connected:true` |
 | Login falla sin red | Backend inaccesible | La app usa respaldo local | Sesión inicia en modo local |
-| No aparecen recetas nuevas | Sin token o sin conexión | Iniciar sesión y reintentar "Actualizar de AWS" | Catálogo actualizado |
+| No aparecen recetas nuevas | Sin token o sin conexión | Iniciar sesión y reintentar **Actualizar** | Catálogo actualizado |
 | PDF no se abre | Sin visor instalado | Se comparte con `FileProvider` | Diálogo de compartir |
 
 ## 9.5 Mantenimiento
 
 - Revisar `gradle/libs.versions.toml` y `backend/requirements.txt`.
 - Ejecutar `testDebugUnitTest` y `lintVitalRelease` antes de cada release.
-- Rotar `JWT_SECRET_KEY`, `ADMIN_API_KEY` y contraseñas de base de datos.
+- Rotar las credenciales locales según la política del equipo.
 - Incrementar `versionCode` en cada entrega.
 - Conservar el KeyStore en un lugar seguro; sin él no se pueden firmar actualizaciones.
 
@@ -871,14 +855,13 @@ No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La fot
 | Documento | Descripción |
 |---|---|
 | `README.md` | Visión general, arquitectura y guía rápida. |
-| `AWS_DEPLOYMENT_GUIDE.md` | Despliegue del backend en AWS. |
 | `docs/manual-tecnico.md` | Este documento. |
 | `app/build.gradle.kts` | Configuración de compilación y firma. |
 | `backend/app/main.py` | Contrato de la API. |
 
 ## 10.3 Lista de verificación de entrega
 
-- [x] Repositorio público con `main` actualizada y tag `v1.0.1`.
+- [x] Repositorio público con `main` actualizada y tag `v1.0.2`.
 - [x] `.gitignore` protege KeyStore, `.env`, `local.properties`, APK y AAB.
 - [x] `applicationId`, `versionName` y `versionCode` correctos.
 - [x] Icono y nombre oficial verificados en el APK.
@@ -886,9 +869,10 @@ No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La fot
 - [x] APK firmado y verificado con `apksigner`.
 - [x] AAB firmado y verificado con `jarsigner`.
 - [x] APK release instalado y ejecutándose.
-- [x] Backend AWS accesible y probado.
+- [x] Backend local probado y documentado.
 - [x] Manual con los 10 apartados y diagramas numerados.
 - [x] Evidencias reales en `docs/evidencias/`.
+- [x] Sin contraseñas, claves de API ni datos sensibles en el repositorio.
 - [x] Limitaciones declaradas y justificadas.
 
 ## 10.4 Referencias
@@ -911,4 +895,4 @@ No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La fot
 
 [9] PostgreSQL Global Development Group. *PostgreSQL 16 Documentation*. <https://www.postgresql.org/docs/16/>
 
-[10] Amazon Web Services. *Amazon EC2 User Guide*. <https://docs.aws.amazon.com/ec2/>
+[10] Docker Inc. *Docker Compose documentation*. <https://docs.docker.com/compose/>
