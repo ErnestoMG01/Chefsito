@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.chefsito.data.domain.RecipeCostBreakdown
 import com.example.chefsito.data.domain.RecipeCosting
+import com.upchiapas.chefsito.BuildConfig
 import com.example.chefsito.data.local.entity.IngredientEntity
 import com.example.chefsito.data.local.entity.RecipeEntity
 import com.example.chefsito.ui.components.ChefsitoBackButton
@@ -216,7 +217,15 @@ private fun RecipeSummary(
             .padding(16.dp)
     ) {
         ChefsitoBackButton(text = "Regresar", onBackClick = onBack)
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "v${BuildConfig.VERSION_NAME}",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = NaranjaCoral
+        )
+        Spacer(modifier = Modifier.height(4.dp))
 
         MealBadge(recipe.mealType)
         Spacer(modifier = Modifier.height(8.dp))

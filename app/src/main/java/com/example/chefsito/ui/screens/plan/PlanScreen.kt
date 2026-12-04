@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.upchiapas.chefsito.BuildConfig
 import com.example.chefsito.data.domain.RecipeCostBreakdown
 import com.example.chefsito.ui.recipe.DayPlan
 import com.example.chefsito.ui.recipe.RecipeUiState
@@ -93,6 +94,12 @@ fun PlanScreen(
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
+        Text(
+            text = "v${BuildConfig.VERSION_NAME}",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = NaranjaCoral
+        )
         Text(
             text = "Configurar Plan",
             fontSize = 24.sp,
@@ -228,7 +235,7 @@ fun PlanScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = if (recipeUiState.isSyncingCatalog) "Sincronizando..." else "Actualizar de AWS",
+                            text = if (recipeUiState.isSyncingCatalog) "Sincronizando..." else "Actualizar",
                             color = TintaComic,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp

@@ -41,6 +41,7 @@ import com.example.chefsito.ui.components.MessageType
 import com.example.chefsito.ui.theme.*
 import com.example.chefsito.ui.viewmodel.ChefViewModel
 import com.example.chefsito.utils.SessionManager
+import com.upchiapas.chefsito.BuildConfig
 import java.io.File
 
 @Composable
@@ -104,6 +105,12 @@ fun ProfileScreen(
             contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)
         ) {
             item {
+                Text(
+                    text = "v${BuildConfig.VERSION_NAME}",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = NaranjaCoral
+                )
                 Text(
                     text = "Mi Perfil",
                     fontSize = 24.sp,

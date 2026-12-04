@@ -47,9 +47,7 @@ class ChefViewModel(
     private val ingredientDao = database.ingredientDao()
     private val userDao = database.userDao()
 
-    /**
-     * Despensa reactiva aislada por el usuario con sesión activa (vía Use Case + Repository).
-     */
+
     val pantryIngredients: StateFlow<List<IngredientEntity>> =
         getPantryIngredientsUseCase()
             .stateIn(
@@ -166,15 +164,7 @@ class ChefViewModel(
         }
     }
 
-    /**
-     * Cambia la contraseña del usuario activo.
-     *
-     * 1. Si hay sesión en la nube (JWT), valida y actualiza contra
-     *    `POST /api/v1/auth/change-password` (Bcrypt en el backend).
-     * 2. Si el backend no está disponible, valida contra el hash local de Room
-     *    para conservar el modo offline-first.
-     * 3. Mantiene sincronizado el hash local tras un cambio exitoso en la nube.
-     */
+
     fun changePassword(
         currentPassword: String,
         newPassword: String,

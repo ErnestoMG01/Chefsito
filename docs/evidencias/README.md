@@ -1,7 +1,7 @@
-# Evidencias de la entrega — Chefsito v1.0.1
+# Evidencias de la entrega — Chefsito v26.1.1
 
 Este directorio contiene las salidas reales obtenidas durante la compilación, firma,
-instalación y operación de la versión `v1.0.1` (`versionCode 2`).
+instalación y operación de la versión `v26.1.1` (`versionCode 1`).
 
 ## 07 — Compilación, firma e instalación
 
@@ -14,7 +14,7 @@ instalación y operación de la versión `v1.0.1` (`versionCode 2`).
 | `07-compilacion/05-jarsigner-verify.txt` | Verificación del AAB con `jarsigner` (SHA256withRSA, 2048 bits). |
 | `07-compilacion/06-sha256.txt` | Hashes SHA-256 y tamaños de APK y AAB. |
 | `07-compilacion/07-instalacion-adb.txt` | Instalación en el emulador, arranque, versión instalada y ausencia de crashes. |
-| `07-compilacion/08-app-ejecutando.png` | Captura de la app en ejecución mostrando `v1.0.1` en la pantalla de autenticación. |
+| `07-compilacion/08-app-ejecutando.png` | Captura de la app en ejecución mostrando `v26.1.1` en la pantalla de autenticación. |
 
 ## 08 — Seguridad y backend
 

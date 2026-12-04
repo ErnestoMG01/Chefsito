@@ -12,12 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/**
- * Estados de la sección "Recetas de la Comunidad".
- * - Loading: consultando la API.
- * - Success: datos reales recibidos de DummyJSON.
- * - Error: sin conexión o respuesta inválida; se muestra el catálogo local.
- */
+
 sealed interface CommunityUiState {
     data object Loading : CommunityUiState
     data class Success(val recipes: List<CommunityRecipe>) : CommunityUiState
@@ -41,7 +36,7 @@ class CommunityViewModel : ViewModel() {
         loadRecipes()
     }
 
-    /** Guarda la receta de la API que el usuario quiere consultar en detalle. */
+
     fun selectRecipe(recipe: CommunityRecipe) {
         _selectedRecipe.value = recipe
     }
@@ -68,8 +63,13 @@ class CommunityViewModel : ViewModel() {
                     }
                 }
                 .onFailure { error ->
+                    val userMessage = if (error is java.net.UnknownHostException || error is java.io.IOException) {
+                        "Sin conexión a internet. Mostrando recetas locales."
+                    } else {
+                        error.message ?: "No fue posible conectar con la API."
+                    }
                     _uiState.value = CommunityUiState.Error(
-                        message = error.message ?: "No fue posible conectar con la API.",
+                        message = userMessage,
                         fallback = localFallback()
                     )
                 }
@@ -78,7 +78,7 @@ class CommunityViewModel : ViewModel() {
 
     fun retry() = loadRecipes()
 
-    /** Fallback local para demostrar la UI aun sin internet. */
+
     private fun localFallback(): List<CommunityRecipe> =
         RecipeSeed.recipes.take(6).mapIndexed { index, recipe ->
             CommunityRecipe(

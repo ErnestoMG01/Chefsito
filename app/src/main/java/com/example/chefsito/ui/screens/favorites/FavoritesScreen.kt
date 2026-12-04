@@ -24,13 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.chefsito.data.local.entity.RecipeEntity
 import com.example.chefsito.ui.theme.*
+import com.upchiapas.chefsito.BuildConfig
 
-/**
- * Pantalla de Favoritos.
- *
- * Recibe EXCLUSIVAMENTE las recetas con `isFavorite = 1`. Lo que se genera en
- * Planificar no aparece aquí hasta que el usuario pulse el corazón.
- */
+
 @Composable
 fun FavoritesScreen(
     recipes: List<RecipeEntity>,
@@ -49,6 +45,12 @@ fun FavoritesScreen(
             contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)
         ) {
             item {
+                Text(
+                    text = "v${BuildConfig.VERSION_NAME}",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = NaranjaCoral
+                )
                 Text(
                     text = "Mis Favoritos",
                     fontSize = 22.sp,

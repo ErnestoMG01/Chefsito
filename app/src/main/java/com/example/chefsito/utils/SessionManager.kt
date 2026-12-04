@@ -5,13 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * Sesión del usuario activo y configuración del servidor en AWS.
- *
- * Guarda el identificador, el JWT del backend en AWS y la URL base del servidor
- * para que la app soporte múltiples usuarios simultáneos desde varios teléfonos
- * o sesiones sin mezclar despensas, presupuestos ni favoritos.
- */
+
 object SessionManager {
     private const val PREF_NAME = "chefsito_session"
     private const val KEY_TOKEN = "session_token"

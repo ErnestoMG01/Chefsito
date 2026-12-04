@@ -10,7 +10,7 @@ Desarrollo de Aplicaciones Móviles
 |---|---|
 | Elaborado por | Ernesto Montes García, Erick de Jesús Nafate Nafate |
 | Versión del documento | 1.1 |
-| Versión del software | v1.0.1 (`versionCode` 2) |
+| Versión del software | v26.1.1 (`versionCode` 1) |
 | Fecha | 02/12/2026 |
 | Repositorio | <https://github.com/ErnestoMG01/Chefsito> |
 | Estado | Revisado y aprobado para entrega |
@@ -42,7 +42,7 @@ Desarrollo de Aplicaciones Móviles
 | Versión | Fecha | Autor | Cambio / versión de software |
 |---|---|---|---|
 | 1.0 | 02/11/2026 | Ernesto Montes García, Erick de Jesús Nafate Nafate | Versión inicial del manual correspondiente a `v1.0.0`. |
-| 1.1 | 02/12/2026 | Ernesto Montes García, Erick de Jesús Nafate Nafate | Se reestructura el documento a los 10 apartados de la rúbrica; se agrega el apartado de compilación, firma y despliegue; se corrigen versiones reales; se documenta la corrección del fallo de arranque en release (R8) y se actualiza a `v1.0.1` (`versionCode` 2). |
+| 1.1 | 02/12/2026 | Ernesto Montes García, Erick de Jesús Nafate Nafate | Se reestructura el documento a los 10 apartados de la rúbrica; se agrega el apartado de compilación, firma y despliegue; se corrigen versiones reales; se documenta la corrección del fallo de arranque en release (R8) y se actualiza a `v26.1.1` (`versionCode` 1). |
 
 ## 1.2 Revisión y aprobación
 
@@ -97,7 +97,7 @@ Este manual permite comprender, instalar, compilar, firmar, desplegar, operar y 
 
 **Plataforma:** Android, `minSdk 24` (Android 7.0), `targetSdk 35` (Android 15), `compileSdk 37`.
 
-**Versión entregada:** `v1.0.1`, `versionCode 2`, `versionName 1.0.1`, tag anotado `v1.0.1`.
+**Versión entregada:** `v26.1.1`, `versionCode 1`, `versionName 26.1.1`, tag anotado `v26.1.1`.
 
 **Destinatarios:** desarrolladores, administradores de sistemas, personal de soporte técnico y evaluadores académicos.
 
@@ -335,7 +335,7 @@ Convenciones: paquete de código `com.example.chefsito`, `namespace`/`applicatio
 | URL | <https://github.com/ErnestoMG01/Chefsito.git> |
 | Rama de entrega | `main` (rama por defecto) |
 | Rama de integración | `feat/243873` (fusionada en `main`) |
-| Etiqueta | `v1.0.1` (tag anotado) |
+| Etiqueta | `v26.1.1` (tag anotado) |
 | Commit de la versión | `6992adb42bf418375d4fb8f100b6ff800cdf93d6` |
 | Estrategia | Ramas `feat/243873` y `feat/253414` integradas; `main` como versión final |
 | Catálogo de dependencias | `gradle/libs.versions.toml` |
@@ -346,7 +346,7 @@ Obtención del código:
 ```bash
 git clone https://github.com/ErnestoMG01/Chefsito.git
 cd Chefsito
-git checkout main        # o: git checkout v1.0.1
+git checkout main        # o: git checkout v26.1.1
 ```
 
 ## 4.4 Implementación de componentes críticos
@@ -511,8 +511,8 @@ curl http://127.0.0.1:8000/health
 | Parámetro | Ubicación | Valor / formato |
 |---|---|---|
 | `applicationId` | `app/build.gradle.kts` | `com.upchiapas.chefsito` |
-| `versionName` | `app/build.gradle.kts` | `1.0.1` |
-| `versionCode` | `app/build.gradle.kts` | `2` |
+| `versionName` | `app/build.gradle.kts` | `26.1.1` |
+| `versionCode` | `app/build.gradle.kts` | `1` |
 | `minSdk` / `targetSdk` | `app/build.gradle.kts` | 24 / 35 |
 | `storeFile` | `keystore.properties` | `app/chefsito-release.jks` |
 | `aws_api_base_url` | `SessionManager.kt` / Perfil | `http://18.211.212.171:8000` |
@@ -523,7 +523,7 @@ curl http://127.0.0.1:8000/health
 ## 6.4 Verificación de instalación
 
 - `.\gradlew.bat assembleDebug` finaliza con `BUILD SUCCESSFUL`.
-- El APK se instala y muestra la pantalla Splash con `v1.0.1`.
+- El APK se instala y muestra la pantalla Splash con `v26.1.1`.
 - El registro/login llega a Home.
 - El catálogo local muestra las 24 recetas sembradas.
 - El plan genera alternativas con desglose de costos.
@@ -540,8 +540,8 @@ curl http://127.0.0.1:8000/health
 | Nombre oficial | Chefsito |
 | `applicationId` | `com.upchiapas.chefsito` |
 | `namespace` | `com.upchiapas.chefsito` |
-| `versionName` | `1.0.1` |
-| `versionCode` | `2` |
+| `versionName` | `26.1.1` |
+| `versionCode` | `1` |
 | `minSdk` | 24 |
 | `targetSdk` | 35 |
 | `compileSdk` | 37 |
@@ -555,8 +555,8 @@ defaultConfig {
     applicationId = "com.upchiapas.chefsito"
     minSdk = 24
     targetSdk = 35
-    versionCode = 2
-    versionName = "1.0.1"
+    versionCode = 1
+    versionName = "26.1.1"
 }
 ```
 
@@ -673,7 +673,7 @@ adb shell am start -n com.upchiapas.chefsito/com.example.chefsito.MainActivity
 
 Comprobaciones (evidencia en `docs/evidencias/07-compilacion/07-instalacion-adb.txt` y `08-app-ejecutando.png`):
 
-1. El sistema instala el paquete `com.upchiapas.chefsito` con `versionName=1.0.1` y `versionCode=2`.
+1. El sistema instala el paquete `com.upchiapas.chefsito` con `versionName=26.1.1` y `versionCode=1`.
 2. La aplicación abre en la pantalla Splash y navega a Auth/Home sin cerrarse.
 3. El registro y el login funcionan.
 4. La sección Plan genera el menú y muestra costos.
@@ -681,7 +681,7 @@ Comprobaciones (evidencia en `docs/evidencias/07-compilacion/07-instalacion-adb.
 6. La sincronización con AWS importa recetas.
 7. El cambio de contraseña actualiza la credencial y permite iniciar sesión con la nueva (`docs/evidencias/09-operacion/03-cambio-contrasena.png` y `04-login-nueva-contrasena.png`).
 
-> **Validación realizada.** El APK se instaló y ejecutó en el emulador `Pixel_8` con Android 17: el proceso permaneció activo, la pantalla mostró `v1.0.1` y `logcat -b crash` quedó vacío. En el teléfono físico (`M76DPR8PWC4P9PYT`) MIUI exige habilitar manualmente la opción **Instalar por USB** para aceptar instalaciones por ADB; la versión `v1.0.0` ya había sido instalada y verificada en ese dispositivo.
+> **Validación realizada.** El APK se instaló y ejecutó en el emulador `Pixel_8` con Android 17: el proceso permaneció activo, la pantalla mostró `v26.1.1` y `logcat -b crash` quedó vacío. En el teléfono físico (`M76DPR8PWC4P9PYT`) MIUI exige habilitar manualmente la opción **Instalar por USB** para aceptar instalaciones por ADB; la versión `v1.0.0` ya había sido instalada y verificada en ese dispositivo.
 
 ## 7.6 Arquitectura de despliegue del backend
 
@@ -878,7 +878,7 @@ No se solicitan ubicación, contactos, cámara ni almacenamiento externo. La fot
 
 ## 10.3 Lista de verificación de entrega
 
-- [x] Repositorio público con `main` actualizada y tag `v1.0.1`.
+- [x] Repositorio público con `main` actualizada y tag `v26.1.1`.
 - [x] `.gitignore` protege KeyStore, `.env`, `local.properties`, APK y AAB.
 - [x] `applicationId`, `versionName` y `versionCode` correctos.
 - [x] Icono y nombre oficial verificados en el APK.

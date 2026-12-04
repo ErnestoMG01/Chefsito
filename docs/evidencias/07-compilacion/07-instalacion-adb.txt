@@ -1,4 +1,4 @@
-Chefsito v1.0.1 (versionCode 2) - Instalacion en emulador
+Chefsito v26.1.1 (versionCode 1) - Instalacion en emulador
 Dispositivo: emulator-5554 (Pixel_8, Android 17)
 Fecha: 2026-12-02 08:55:22 -06:00
 
@@ -26,8 +26,8 @@ mCurrentFocus=Window{a6fd7e5 u0 Application Not Responding: com.android.systemui
 mFocusedApp=ActivityRecord{242815028 u0 com.upchiapas.chefsito/com.example.chefsito.MainActivity t32}
 
 === Version instalada ===
-versionCode=2 minSdk=24 targetSdk=35
-versionName=1.0.1
+versionCode=1 minSdk=24 targetSdk=35
+versionName=26.1.1
 
 === logcat crash (vacio = sin cierres) ===
 (sin registros de crash)

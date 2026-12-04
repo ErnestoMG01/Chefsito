@@ -1,4 +1,4 @@
-# Chefsito (`v1.0.1`)
+# Chefsito (`v26.1.1`)
 
 Aplicación Android nativa (`com.upchiapas.chefsito`) con arquitectura híbrida **Offline-First + Cloud AWS** para planear recetas mexicanas con base en la despensa personal de cada usuario, el costo real que pagó por cada ingrediente y un presupuesto objetivo (diario o semanal).
 
@@ -163,9 +163,9 @@ $sdk = "$env:LOCALAPPDATA\Android\Sdk"
   app\build\outputs\bundle\release\app-release.aab
 ```
 
-- `versionCode = 2`, `versionName = "1.0.1"`, `applicationId = com.upchiapas.chefsito`.
+- `versionCode = 1`, `versionName = "26.1.1"`, `applicationId = com.upchiapas.chefsito`.
 - Certificado release: RSA 2048, SHA-256 `1D:50:1B:42:15:9C:66:97:B9:D1:14:25:40:44:70:C1:6E:5C:CE:E6:EA:87:05:5A:F6:ED:B0:BA:A0:71:ED:CF`.
-- Los binarios no se versionan; se adjuntan al **[GitHub Release `v1.0.1`](https://github.com/ErnestoMG01/Chefsito/releases/tag/v1.0.1)** junto con `SHA256SUMS.txt` y el manual técnico en PDF.
+- Los binarios no se versionan; se adjuntan al **[GitHub Release `v26.1.1`](https://github.com/ErnestoMG01/Chefsito/releases/tag/v26.1.1)** junto con `SHA256SUMS.txt` y el manual técnico en PDF.
 - El procedimiento completo, los hashes y las evidencias están en el [Manual Técnico](docs/manual-tecnico.md) (apartado 07) y en [docs/evidencias](docs/evidencias/README.md).
 
 ---
@@ -173,12 +173,12 @@ $sdk = "$env:LOCALAPPDATA\Android\Sdk"
 ## Gestión de Ramas, Versionado y Equipo
 
 ### Estrategia de Ramas y Control de Versiones
-- `main`: rama por defecto y **versión final entregada** (`v1.0.1`).
+- `main`: rama por defecto y **versión final entregada** (`v26.1.1`).
 - `feat/develop`: rama de integración donde convergió el proyecto antes de la entrega.
 - `feat/243873`: rama de desarrollo para backend cloud AWS, base de datos multiusuario, sincronización remota y catálogo dinámico.
 - `feat/253414`: rama de desarrollo para Clean Architecture (capa de dominio / Use Cases), refactorización de ViewModels, mejoras de UI en Perfil y exportador PDF.
 - **Nomenclatura de commits:** Convención descriptiva (`feat:`, `fix:`, `refactor:`, `chore:`, `docs:`, `merge:`).
-- **Control de versiones (SemVer):** Entrega final identificada mediante el tag anotado **`v1.0.1`** (`versionCode 2`). La versión previa `v1.0.0` se conserva como historial.
+- **Control de versiones (SemVer):** Entrega final identificada mediante el tag anotado **`v26.1.1`** (`versionCode 1`). La versión previa bajo el esquema anterior era `v1.0.1`.
 
 ### Integrantes y Participación
 - **Ernesto (`Ernesto` — rama `feat/243873`):** Autenticación, motor de costos, catálogo mexicano, API externa, backend cloud AWS (FastAPI + PostgreSQL + Docker + RDS/EC2), aislamiento multiusuario e ingesta dinámica de recetas.

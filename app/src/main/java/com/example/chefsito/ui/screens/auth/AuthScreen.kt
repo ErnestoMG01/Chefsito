@@ -129,7 +129,7 @@ fun AuthScreen(
     )
     val uiState by viewModel.uiState.collectAsState()
 
-    // Cuando el backend AWS o Room confirma el login/registro, aseguramos la sesión y navegamos.
+
     LaunchedEffect(uiState.authenticatedUser) {
         val user = uiState.authenticatedUser ?: return@LaunchedEffect
         val existingToken = SessionManager.getSessionToken(context)
@@ -156,7 +156,7 @@ fun AuthScreen(
                 .background(AmarilloMostaza)
                 .padding(20.dp)
         ) {
-            // Círculos decorativos en el fondo
+
             Canvas(modifier = Modifier.matchParentSize()) {
                 drawCircle(
                     color = Color(0x33000000),
@@ -174,7 +174,7 @@ fun AuthScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.Start
             ) {
-                // Caja blanca redondeada con el logo animado de HTML (logo_card.html)
+
                 Box(
                     modifier = Modifier
                         .size(76.dp)
@@ -206,7 +206,7 @@ fun AuthScreen(
                     color = TintaComic.copy(alpha = 0.85f)
                 )
 
-                // Versión de la app mostrada abajo del logo
+
                 Box(
                     modifier = Modifier
                         .padding(top = 8.dp)
@@ -227,7 +227,7 @@ fun AuthScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Selector de Pestañas: Iniciar sesión / Registrarme
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -299,7 +299,7 @@ fun AuthScreen(
                 )
             }
 
-            // Campo Correo Electrónico
+
             Column {
                 ChefsitoCustomField(
                     label = "CORREO ELECTRÓNICO",
@@ -321,8 +321,6 @@ fun AuthScreen(
                     )
                 }
             }
-
-            // Campo Contraseña
             Column {
                 ChefsitoCustomField(
                     label = "CONTRASEÑA",

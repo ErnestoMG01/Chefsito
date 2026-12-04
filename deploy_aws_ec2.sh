@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # SCRIPT DE APROVISIONAMIENTO AUTOMÁTICO EN AWS EC2 (Ubuntu 22.04 / 24.04)
-# Proyecto: Chefsito (Rama main / v1.0.1)
+# Proyecto: Chefsito (Rama main / v26.1.1)
 # ==============================================================================
 set -e
 

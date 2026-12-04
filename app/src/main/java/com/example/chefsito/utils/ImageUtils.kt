@@ -6,10 +6,7 @@ import java.io.File
 
 object ImageUtils {
 
-    /**
-     * Copia la imagen elegida a almacenamiento interno con un nombre nuevo cada vez,
-     * para que la ruta cambie y la UI se refresque al cambiar de foto.
-     */
+
     fun saveImageToInternalStorage(context: Context, uri: Uri): String? {
         return try {
             val newFile = File(context.filesDir, "profile_${System.currentTimeMillis()}.jpg")
@@ -18,7 +15,7 @@ object ImageUtils {
                 newFile.outputStream().use { output -> input.copyTo(output) }
             } ?: return null
 
-            // Borra fotos de perfil anteriores
+
             context.filesDir.listFiles { f -> f.name.startsWith("profile_") && f != newFile }
                 ?.forEach { it.delete() }
 

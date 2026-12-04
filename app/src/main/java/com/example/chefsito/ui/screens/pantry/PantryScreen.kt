@@ -27,6 +27,7 @@ import com.example.chefsito.ui.components.ChefsitoMessageBanner
 import com.example.chefsito.ui.components.MessageType
 import com.example.chefsito.ui.theme.*
 import com.example.chefsito.ui.viewmodel.ChefViewModel
+import com.upchiapas.chefsito.BuildConfig
 
 @Composable
 fun PantryScreen(
@@ -100,6 +101,12 @@ fun PantryScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
+                Text(
+                    text = "v${BuildConfig.VERSION_NAME}",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = NaranjaCoral
+                )
                 Text(
                     text = "Mi Despensa",
                     fontSize = 22.sp,

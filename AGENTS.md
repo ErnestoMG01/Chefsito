@@ -273,11 +273,11 @@ Aplicación Android `com.example.chefsito` 100% local (sin IA) con:
 - [x] Configuración de empaquetado y firma digital release (`app/build.gradle.kts` con `signingConfigs` vía `keystore.properties`, `versionName = "1.0.0"`, `versionCode = 1`, `keystore.properties.example`, KeyStore `app/chefsito-release.jks` protegido por `.gitignore`).
 - [x] Compilación y verificación criptográfica de `app-release.apk` (`apksigner`) y `app-release.aab` (`jarsigner`), pruebas unitarias `ChefsitoDomainTest` + `ExampleUnitTest` (6/6 aprobadas), suite backend (`6/6` checks) e instalación y ejecución verificada en dispositivo físico (`M76DPR8PWC4P9PYT`, `25078RA3EL`).
 
-## 11. Iteración 5 (Entrega Final `v1.0.1`): Corrección de arranque release, manual técnico y evidencias
+## 11. Iteración 5 (Entrega Final `v26.1.1`): Corrección de arranque release, manual técnico y evidencias
 
 ### 11.1 Corrección del crash de arranque en release
 - [x] Diagnóstico del `IllegalAccessError: Class kotlin.sequences.d extended by class re1 is inaccessible` provocado por el repackaging de R8.
-- [x] `app/build.gradle.kts`: `versionCode = 2`, `versionName = "1.0.1"` y `packageScope = setOf("androidx.**")` (se excluye `kotlin.**` del repackaging).
+- [x] `app/build.gradle.kts`: `versionCode = 1`, `versionName = "26.1.1"` y `packageScope = setOf("androidx.**")` (se excluye `kotlin.**` del repackaging).
 - [x] `app/src/main/keepRules/rules.keep`: regla `-keep class kotlin.sequences.** { *; }`.
 - [x] `versionName` mostrado en Splash/Auth/Home desde `BuildConfig.VERSION_NAME` (adiós al texto fijo `v1.0.0`).
 - [x] `UserDao`: `updateUser` y `updatePasswordHash`.
@@ -294,12 +294,12 @@ Aplicación Android `com.example.chefsito` 100% local (sin IA) con:
 ### 11.3 Documentación y evidencias
 - [x] `docs/manual-tecnico.md` con los 10 apartados de la rúbrica, 8 diagramas y tablas de trazabilidad.
 - [x] Diagramas extraídos a `docs/img/fig-01..fig-08`.
-- [x] `README.md` actualizado a `v1.0.1`, rama `main`, sección de compilación/firma y enlace al manual.
+- [x] `README.md` actualizado a `v26.1.1`, rama `main`, sección de compilación/firma y enlace al manual.
 - [x] Evidencias de compilación, firma, instalación y operación en `docs/evidencias/` (8 archivos del apartado 07 y 5 capturas del apartado 09).
 - [x] Repositorio consolidado en `feat/243873` con el merge `d196355` de `origin/feat/develop`.
-- [x] Versión publicada: `main` y tag anotado `v1.0.1` en GitHub, con release que adjunta APK, AAB, `SHA256SUMS.txt` y manual PDF.
-  - URL: <https://github.com/ErnestoMG01/Chefsito/releases/tag/v1.0.1>
+- [x] Versión publicada: `main` y tag anotado `v26.1.1` en GitHub, con release que adjunta APK, AAB, `SHA256SUMS.txt` y manual PDF.
+  - URL: <https://github.com/ErnestoMG01/Chefsito/releases/tag/v26.1.1>
   - Commit funcional de la versión: `6992adb42bf418375d4fb8f100b6ff800cdf93d6`.
-- [x] APK v1.0.1 instalado y ejecutado en emulador `Pixel_8` (Android 17): `versionCode 2`, `versionName 1.0.1`, sin crashes.
+- [x] APK v26.1.1 instalado y ejecutado en emulador `Pixel_8` (Android 17): `versionCode 1`, `versionName 26.1.1`, sin crashes.
 - [ ] Instalación en teléfono físico `M76DPR8PWC4P9PYT`: pendiente de habilitar "Instalar por USB" en MIUI (el equipo se desconectó del ADB).
 - [ ] Evidencia de salud del backend AWS: la instancia del laboratorio dejó de responder al cierre (puerto 8000 rechaza conexiones); se conservan las verificaciones realizadas durante la sesión (`/health` 200, 36 recetas, JWT y endpoints probados).

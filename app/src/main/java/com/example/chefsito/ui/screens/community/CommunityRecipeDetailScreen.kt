@@ -23,11 +23,9 @@ import coil.compose.rememberAsyncImagePainter
 import com.example.chefsito.data.remote.CommunityRecipe
 import com.example.chefsito.ui.components.ChefsitoBackButton
 import com.example.chefsito.ui.theme.*
+import com.upchiapas.chefsito.BuildConfig
 
-/**
- * Detalle de una receta obtenida de la API externa.
- * Muestra imagen, título, categoría e instrucciones devueltas por la red.
- */
+
 @Composable
 fun CommunityRecipeDetailScreen(
     recipe: CommunityRecipe,
@@ -41,7 +39,15 @@ fun CommunityRecipeDetailScreen(
             .padding(16.dp)
     ) {
         ChefsitoBackButton(text = "Regresar", onBackClick = onBack)
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = "v${BuildConfig.VERSION_NAME}",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = NaranjaCoral
+        )
+        Spacer(modifier = Modifier.height(8.dp))
 
         if (recipe.imageUrl.isNotBlank()) {
             Image(

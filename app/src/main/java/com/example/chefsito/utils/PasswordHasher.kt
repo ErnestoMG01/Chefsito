@@ -2,7 +2,7 @@ package com.example.chefsito.utils
 
 import java.security.MessageDigest
 
-/** Utilidades de seguridad para no guardar contraseñas en texto plano. */
+
 object PasswordHasher {
 
     fun sha256(password: String): String {
